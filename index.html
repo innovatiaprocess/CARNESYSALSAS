@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="app-version" content="1.0.0" />
+  <title>Carnes y Salsas — Carta Digital</title>
+
+  <!-- Tipografías de Alta Gastronomía -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --onyx: #0B0B0C;
+      --surface: #141517;
+      --surface-elevated: #1C1E22;
+      --gold: #C69B3C;
+      --gold-bright: #E5C158;
+      --gold-glow: rgba(198, 155, 60, 0.22);
+      --silver: #BFC1C2;
+      --silver-muted: #8A8E93;
+      --silver-border: rgba(191, 193, 194, 0.14);
+      --ivory: #F4EADE;
+      --burgundy: #6E1423;
+      --burgundy-bright: #9E2236;
+      --success: #2E9E6B;
+      --warning: #D98A2B;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background-color: var(--onyx);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(198, 155, 60, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(110, 20, 35, 0.09) 0%, transparent 45%);
+      color: var(--ivory);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      padding-bottom: 110px;
+      overflow-x: hidden;
+    }
+
+    /* Banner Auto-Update GitHub */
+    #updateBanner {
+      display: none; position: fixed; top: 0; left: 0; width: 100%;
+      background: linear-gradient(90deg, var(--onyx), var(--gold), var(--onyx));
+      color: var(--onyx); font-weight: 700; font-size: 12px; text-align: center;
+      padding: 10px; z-index: 9999; cursor: pointer; letter-spacing: 1px;
+    }
+
+    /* Header Gourmet */
+    .top-header {
+      padding: 22px 18px 14px;
+      border-bottom: 1px solid var(--silver-border);
+      background: linear-gradient(180deg, rgba(20,21,23,0.98) 0%, rgba(11,11,12,0.92) 100%);
+    }
+    .brand-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .brand-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 700; letter-spacing: 2px;
+      margin: 0; color: var(--ivory);
+      background: linear-gradient(135deg, #F4EADE 20%, #D4AF37 60%, #BFC1C2 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-subtitle {
+      font-size: 10px; letter-spacing: 2.4px; color: var(--silver-muted);
+      text-transform: uppercase; margin-top: 3px;
+    }
+    .mesa-pill {
+      background: var(--surface-elevated);
+      border: 1px solid rgba(198, 155, 60, 0.45);
+      padding: 7px 13px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; color: var(--gold-bright);
+      letter-spacing: 1px; white-space: nowrap; cursor: pointer;
+      box-shadow: 0 0 15px rgba(198, 155, 60, 0.12);
+    }
+    .currency-note {
+      margin-top: 10px; font-size: 11px; color: var(--silver-muted);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Buscador y Categorías Sticky */
+    .sticky-nav {
+      position: sticky; top: 0; z-index: 90;
+      background: rgba(11, 11, 12, 0.92);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      padding: 10px 0 12px;
+      border-bottom: 1px solid var(--silver-border);
+    }
+    .search-box {
+      margin: 0 18px 10px; position: relative;
+    }
+    .search-box input {
+      width: 100%; background: var(--surface);
+      border: 1px solid var(--silver-border); border-radius: 12px;
+      padding: 11px 14px 11px 38px; color: var(--ivory);
+      font-size: 13px; font-family: inherit; transition: border-color 0.25s;
+    }
+    .search-box input:focus { outline: none; border-color: var(--gold); }
+    .search-icon {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      color: var(--silver-muted); font-size: 14px;
+    }
+    .cat-pills {
+      display: flex; gap: 8px; overflow-x: auto; padding: 0 18px;
+      scrollbar-width: none;
+    }
+    .cat-pills::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      padding: 8px 16px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--silver-border);
+      color: var(--silver); font-size: 12px; font-weight: 600;
+      white-space: nowrap; cursor: pointer; transition: all 0.25s ease;
+    }
+    .cat-pill.active {
+      background: linear-gradient(135deg, #C69B3C, #9E7826);
+      color: var(--onyx); border-color: var(--gold-bright);
+      box-shadow: 0 4px 15px var(--gold-glow); font-weight: 700;
+    }
+
+    /* Carrusel Anclaje (Destacados del Maestro Parrillero) */
+    .section-heading {
+      padding: 20px 18px 10px;
+      display: flex; align-items: baseline; justify-content: space-between;
+    }
+    .section-heading h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 23px; margin: 0; color: var(--ivory); letter-spacing: 0.5px;
+    }
+    .section-heading span {
+      font-size: 10px; letter-spacing: 1.8px; color: var(--gold); text-transform: uppercase;
+    }
+    .featured-scroll {
+      display: flex; gap: 14px; overflow-x: auto; padding: 4px 18px 12px;
+      scrollbar-width: none;
+    }
+    .featured-scroll::-webkit-scrollbar { display: none; }
+    .featured-card {
+      min-width: 268px; max-width: 268px; height: 185px;
+      border-radius: 16px; position: relative; overflow: hidden;
+      border: 1px solid rgba(198, 155, 60, 0.38);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.65);
+      cursor: pointer; flex-shrink: 0;
+      background: var(--surface);
+    }
+    .featured-card img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .featured-card:active img { transform: scale(1.04); }
+    .featured-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(11,11,12,0.15) 0%, rgba(11,11,12,0.94) 95%);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 12px 14px;
+    }
+    .mkt-badge {
+      align-self: flex-start;
+      background: linear-gradient(135deg, var(--burgundy-bright), var(--burgundy));
+      border: 1px solid rgba(229, 193, 88, 0.45);
+      color: var(--ivory); font-size: 9.5px; font-weight: 700;
+      padding: 4px 9px; border-radius: 999px; letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .featured-info h3 {
+      margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--ivory);
+    }
+    .featured-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    /* Precio Neuromarketing: limpio, sin signo $, tipografía editorial */
+    .neuro-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px; font-weight: 700; color: var(--gold-bright);
+      line-height: 1;
+    }
+
+    /* Lista de Platos por Categoría */
+    .menu-container { padding: 0 18px; }
+    .cat-block-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px; color: var(--gold-bright);
+      margin: 24px 0 12px; padding-bottom: 6px;
+      border-bottom: 1px solid var(--silver-border);
+      letter-spacing: 0.8px;
+    }
+    .dish-card {
+      display: flex; gap: 14px; justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--silver-border);
+      border-radius: 16px; padding: 14px; margin-bottom: 13px;
+      transition: transform 0.18s ease, border-color 0.25s;
+      cursor: pointer; position: relative;
+    }
+    .dish-card.highlight-frame {
+      border-color: rgba(198, 155, 60, 0.42);
+      background: linear-gradient(145deg, #16171A 0%, #121315 100%);
+    }
+    .dish-card:active { transform: scale(0.985); }
+    .dish-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .dish-tag-inline {
+      display: inline-block; font-size: 9.5px; font-weight: 700;
+      color: var(--gold-bright); background: rgba(110, 20, 35, 0.55);
+      border: 1px solid rgba(198, 155, 60, 0.35);
+      padding: 2px 8px; border-radius: 6px; margin-bottom: 6px;
+      letter-spacing: 0.8px; align-self: flex-start;
+    }
+    .dish-title {
+      margin: 0 0 5px; font-size: 15.5px; font-weight: 700; color: var(--ivory);
+    }
+    .dish-desc {
+      margin: 0 0 10px; font-size: 12.5px; color: var(--silver-muted);
+      line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .dish-footer {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .dish-media {
+      width: 96px; height: 96px; border-radius: 12px; position: relative;
+      flex-shrink: 0; background: var(--surface-elevated); overflow: hidden;
+      border: 1px solid rgba(191,193,194,0.1);
+    }
+    .dish-media img { width: 100%; height: 100%; object-fit: cover; }
+    .btn-plus-gold {
+      position: absolute; bottom: 6px; right: 6px;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: var(--onyx); border: none; font-size: 20px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.75); cursor: pointer;
+    }
+
+    /* Barra Flotante Inferior (Navegación + Carrito Estilo Rappi Luxury) */
+    .bottom-dock {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 28px); max-width: 480px; z-index: 200;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .cart-floating-bar {
+      background: linear-gradient(135deg, #D4AF37 0%, #B38728 100%);
+      color: var(--onyx); border-radius: 14px; padding: 13px 16px;
+      display: none; justify-content: space-between; align-items: center;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(198, 155, 60, 0.35);
+    }
+    .nav-tabs-bar {
+      background: rgba(20, 21, 23, 0.96);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(191, 193, 194, 0.22);
+      border-radius: 16px; display: grid; grid-template-columns: 1fr 1fr 1fr;
+      padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,0.85);
+    }
+    .tab-btn {
+      background: transparent; border: none; color: var(--silver-muted);
+      padding: 8px 4px; border-radius: 11px; font-size: 11px; font-weight: 600;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      position: relative; font-family: inherit;
+    }
+    .tab-btn.active { color: var(--gold-bright); background: rgba(198, 155, 60, 0.12); }
+    .badge-dot {
+      position: absolute; top: 5px; right: 24%;
+      width: 8px; height: 8px; border-radius: 50%; background: var(--gold-bright);
+      display: none; box-shadow: 0 0 8px var(--gold-bright);
+    }
+
+    /* Modales / Bottom Sheets */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      z-index: 500; display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .bottom-sheet {
+      width: 100%; max-width: 500px; max-height: 90vh;
+      background: var(--surface);
+      border-top: 1px solid rgba(198, 155, 60, 0.45);
+      border-radius: 24px 24px 0 0;
+      overflow-y: auto; padding: 20px 18px 28px;
+      animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle {
+      width: 42px; height: 4px; background: rgba(191,193,194,0.3);
+      border-radius: 4px; margin: 0 auto 16px;
+    }
+
+    /* Opciones y Upselling en Bottom Sheet */
+    .opt-group {
+      margin-top: 16px; padding-top: 14px;
+      border-top: 1px solid var(--silver-border);
+    }
+    .opt-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    }
+    .opt-title { font-size: 13px; font-weight: 700; color: var(--ivory); text-transform: uppercase; letter-spacing: 0.8px; }
+    .opt-req { font-size: 10px; padding: 3px 8px; border-radius: 99px; background: rgba(198,155,60,0.18); color: var(--gold-bright); font-weight: 700; }
+    .opt-choice {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 13px; background: var(--surface-elevated);
+      border: 1px solid var(--silver-border); border-radius: 11px;
+      margin-bottom: 8px; cursor: pointer; font-size: 13px;
+    }
+    .opt-choice.selected {
+      border-color: var(--gold-bright);
+      background: rgba(198, 155, 60, 0.12);
+    }
+    .btn-gold-full {
+      width: 100%; padding: 15px; border-radius: 13px; border: none;
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 100%);
+      color: var(--onyx); font-weight: 800; font-size: 14px;
+      letter-spacing: 0.8px; cursor: pointer; margin-top: 16px;
+      box-shadow: 0 8px 22px var(--gold-glow); font-family: inherit;
+    }
+    .btn-silver-outline {
+      width: 100%; padding: 13px; border-radius: 12px;
+      background: transparent; border: 1px solid var(--silver-border);
+      color: var(--silver); font-weight: 600; font-size: 13px;
+      cursor: pointer; margin-top: 10px; font-family: inherit;
+    }
+
+    /* Vistas Alternas (Mi Mesa / Entretenimiento) */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .status-card {
+      background: var(--surface); border: 1px solid var(--silver-border);
+      border-radius: 16px; padding: 16px; margin: 16px 18px;
+    }
+    .order-status-pill {
+      font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
+      letter-spacing: 0.8px; text-transform: uppercase;
+    }
+    .st-EN_ESPERA { background: rgba(217, 138, 43, 0.2); color: #F5B041; border: 1px solid rgba(217, 138, 43, 0.4); }
+    .st-PREPARANDO { background: rgba(198, 155, 60, 0.22); color: var(--gold-bright); border: 1px solid var(--gold); }
+    .st-ENTREGADO { background: rgba(46, 158, 107, 0.2); color: #58D68D; border: 1px solid rgba(46, 158, 107, 0.4); }
+
+    /* Cross-selling Box en Carrito */
+    .upsell-strip {
+      background: linear-gradient(135deg, rgba(110,20,35,0.28), rgba(20,21,23,0.95));
+      border: 1px solid rgba(198, 155, 60, 0.35);
+      border-radius: 14px; padding: 12px; margin-top: 14px;
+    }
+
+    /* Toast & Loader */
+    #toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-100px);
+      background: var(--surface-elevated); color: var(--ivory);
+      border: 1px solid var(--gold); padding: 12px 18px; border-radius: 12px;
+      font-size: 12.5px; font-weight: 600; z-index: 9999;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.85); transition: transform 0.35s ease;
+      max-width: 90%; text-align: center;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    #fullLoader {
+      position: fixed; inset: 0; background: var(--onyx); z-index: 3000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+    .spinner-gold {
+      width: 44px; height: 44px; border: 3px solid rgba(198,155,60,0.2);
+      border-top-color: var(--gold-bright); border-radius: 50%;
+      animation: spin 0.9s linear infinite; margin-bottom: 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .input-luxury {
+      width: 100%; background: var(--surface-elevated);
+      border: 1px solid var(--silver-border); border-radius: 11px;
+      padding: 12px 14px; color: var(--ivory); font-size: 13px;
+      font-family: inherit; margin-top: 6px;
+    }
+    .input-luxury:focus { outline: none; border-color: var(--gold); }
+  </style>
+</head>
+<body>
+
+  <div id="updateBanner" onclick="window.location.reload(true)">✦ CARTA ACTUALIZADA — TOCA PARA REFRESCAR ✦</div>
+  <div id="toast">Notificación</div>
+
+  <!-- Loader Inicial -->
+  <div id="fullLoader">
+    <div class="spinner-gold"></div>
+    <h2 style="font-family:'Cormorant Garamond',serif; letter-spacing:2px; margin:0 0 6px; color:var(--gold-bright);">CARNES Y SALSAS</h2>
+    <p id="loaderMsg" style="font-size:12px; color:var(--silver-muted); margin:0;">Preparando nuestra carta de autor...</p>
+  </div>
+
+  <!-- Encabezado Principal -->
+  <header class="top-header">
+    <div class="brand-row">
+      <div>
+        <h1 class="brand-title" id="uiBrandName">CARNES Y SALSAS</h1>
+        <div class="brand-subtitle" id="uiBrandSub">PARRILLA DE AUTOR & SALSAS ARTESANALES</div>
+      </div>
+      <div class="mesa-pill" id="uiMesaPill" onclick="abrirSelectorMesa()">MESA —</div>
+    </div>
+    <div class="currency-note">
+      <span id="uiCurrencyNote">Valores expresados en miles de pesos (COP)</span>
+      <span style="color:var(--gold); cursor:pointer; font-weight:600;" onclick="llamarMeseroRapido()">🙋‍♂️ Asistencia</span>
+    </div>
+  </header>
+
+  <!-- ==================== VISTA 1: CARTA GOURMET ==================== -->
+  <main id="viewCarta" class="view-section active">
+    <div class="sticky-nav">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Buscar corte, salsa o bebida..." oninput="renderMenu()" />
+      </div>
+      <div class="cat-pills" id="catPills"></div>
+    </div>
+
+    <!-- Carrusel de Anclaje y Deseo -->
+    <div id="featuredWrapper" style="display:none;">
+      <div class="section-heading">
+        <h2>Selección del Maestro</h2>
+        <span>Cortes Estrella</span>
+      </div>
+      <div class="featured-scroll" id="featuredList"></div>
+    </div>
+
+    <!-- Listado Completo -->
+    <div class="menu-container" id="menuContainer"></div>
+  </main>
+
+  <!-- ==================== VISTA 2: MI MESA & CUENTA ==================== -->
+  <section id="viewMesa" class="view-section">
+    <div class="section-heading">
+      <h2>Estado de tu Mesa</h2>
+      <span id="uiSesionCode">SIN ORDEN ACTIVA</span>
+    </div>
+
+    <div id="ordenesActivasContainer"></div>
+
+    <!-- Acciones de Servicio y Cuenta -->
+    <div class="status-card" id="resumenCuentaCard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-size:13px; color:var(--silver);">Total acumulado en mesa</span>
+        <span class="neuro-price" id="uiTotalAcumuladoCarta" style="font-size:28px;">0</span>
+      </div>
+      <div id="desglosePorPersona" style="font-size:12px; color:var(--silver-muted); border-top:1px solid var(--silver-border); padding-top:10px; margin-bottom:12px;"></div>
+
+      <button class="btn-gold-full" onclick="abrirModalPedirCuenta()">🧾 SOLICITAR LA CUENTA</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+        <button class="btn-silver-outline" style="margin-top:0;" onclick="llamarMeseroRapido()">🙋‍♂️ Llamar Mesero</button>
+        <button class="btn-silver-outline" style="margin-top:0; border-color:rgba(198,155,60,0.35); color:var(--gold-bright);" onclick="cambiarTab('Carta')">➕ Pedir Algo Más</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VISTA 3: ENTRETENIMIENTO EN MESA ==================== -->
+  <section id="viewJuegos" class="view-section">
+    <div class="section-heading">
+      <h2>Experiencia en Mesa</h2>
+      <span>Mientras asamos tu corte</span>
+    </div>
+
+    <!-- Juego 1: Ruleta Social de la Mesa -->
+    <div class="status-card" style="text-align:center;">
+      <span class="mkt-badge" style="margin-bottom:10px; display:inline-block;">DINÁMICA DE GRUPO</span>
+      <h3 style="font-family:'Cormorant Garamond',serif; font-size:22px; margin:6px 0;">El Oráculo del Parrillero</h3>
+      <p style="font-size:12.5px; color:var(--silver-muted); margin-bottom:16px;">Gira para descubrir un reto de conversación, brindis o decisión para tu mesa.</p>
+      <div id="ruletaResultado" style="min-height:68px; display:flex; align-items:center; justify-content:center; padding:14px; background:var(--surface-elevated); border:1px solid rgba(198,155,60,0.35); border-radius:14px; font-size:13.5px; color:var(--ivory); font-weight:600;">
+        Toca el botón dorado para girar en la mesa
+      </div>
+      <button class="btn-gold-full" onclick="girarOraculo()">✨ GIRAR EN LA MESA</button>
+    </div>
+
+    <!-- Juego 2: Trivia Gastronómica -->
+    <div class="status-card">
+      <span class="mkt-badge" style="background:rgba(198,155,60,0.2); color:var(--gold-bright);">CULTURA DE FUEGO</span>
+      <h3 style="font-family:'Cormorant Garamond',serif; font-size:21px; margin:8px 0;">Trivia Maestro de Brasas</h3>
+      <p id="triviaPregunta" style="font-size:13.5px; font-weight:600; line-height:1.45;"></p>
+      <div id="triviaOpciones"></div>
+      <p id="triviaFeedback" style="font-size:12px; color:var(--gold-bright); margin-top:10px; min-height:18px;"></p>
+      <button class="btn-silver-outline" onclick="siguienteTrivia()">Siguiente Pregunta →</button>
+    </div>
+  </section>
+
+  <!-- Barra Flotante Inferior -->
+  <div class="bottom-dock">
+    <div class="cart-floating-bar" id="cartFloatingBar" onclick="abrirModalCarrito()">
+      <span id="cartFloatingCount">1 plato en tu orden</span>
+      <span>Ver pedido · <strong id="cartFloatingTotal">45</strong> →</span>
+    </div>
+    <nav class="nav-tabs-bar">
+      <button class="tab-btn active" id="tabBtnCarta" onclick="cambiarTab('Carta')">
+        <span style="font-size:16px;">🥩</span><span>Carta</span>
+      </button>
+      <button class="tab-btn" id="tabBtnMesa" onclick="cambiarTab('Mesa')">
+        <span class="badge-dot" id="dotOrdenActiva"></span>
+        <span style="font-size:16px;">🛎️</span><span>Mi Mesa</span>
+      </button>
+      <button class="tab-btn" id="tabBtnJuegos" onclick="cambiarTab('Juegos')">
+        <span style="font-size:16px;">✨</span><span>Mesa Viva</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: PERSONALIZAR PLATO (Neuromarketing + Upselling) -->
+  <div class="sheet-backdrop" id="modalPlato" onclick="if(event.target===this)cerrarModal('modalPlato')">
+    <div class="bottom-sheet" id="modalPlatoContent"></div>
+  </div>
+
+  <!-- MODAL 2: CARRITO + MARIDAJE INTELIGENTE -->
+  <div class="sheet-backdrop" id="modalCarrito" onclick="if(event.target===this)cerrarModal('modalCarrito')">
+    <div class="bottom-sheet" id="modalCarritoContent"></div>
+  </div>
+
+  <!-- MODAL 3: CONTROL ANTI-ERRORES (Mesa con cuenta previa o Selector de Mesa) -->
+  <div class="sheet-backdrop" id="modalSeguridadMesa">
+    <div class="bottom-sheet" id="modalSeguridadContent"></div>
+  </div>
+
+  <!-- MODAL 4: PEDIR LA CUENTA -->
+  <div class="sheet-backdrop" id="modalCuenta" onclick="if(event.target===this)cerrarModal('modalCuenta')">
+    <div class="bottom-sheet" id="modalCuentaContent"></div>
+  </div>
+
+  <script>
+    // ========================================================================
+    // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
+    // ========================================================================
+    const URL_APPS_SCRIPT = 'PEGAR_AQUI_TU_URL_DE_APPS_SCRIPT_EXEC';
+
+    let menuData = [];
+    let listaMesasDisponibles = [];
+    let categoriaActiva = 'TODAS';
+    let mesaActual = '';
+    let mesaInfoServidor = {};
+    let ordenesSesion = [];
+    let carrito = [];
+    let platoSeleccionado = null;
+    let estadoModalPlato = { cant: 1, opciones: {}, adiciones: {} };
+    let pollingInterval = null;
+    let esperandoLiberacion = false;
+
+    // Utilitarios UI
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+    }
+    function abrirModal(id) { document.getElementById(id).classList.add('open'); }
+    function cerrarModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function parseOpciones(raw) {
+      if (!raw) return [];
+      return raw.split(';').map(bloque => {
+        const [titulo, vals] = bloque.split(':');
+        if (!titulo || !vals) return null;
+        return { titulo: titulo.trim(), valores: vals.split('|').map(v => v.trim()).filter(Boolean) };
+      }).filter(Boolean);
+    }
+
+    function parseAdiciones(raw) {
+      if (!raw) return [];
+      return raw.split('|').map(item => {
+        const [nom, prec] = item.split(':');
+        if (!nom) return null;
+        const pNum = parseFloat(String(prec || '0').replace(/[^0-9.]/g, '')) || 0;
+        return { nombre: nom.trim(), precio: pNum };
+      }).filter(Boolean);
+    }
+
+    // ========================================================================
+    // ARRANQUE Y DETECCIÓN DE MESA POR QR (?mesa=X)
+    // ========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      const mesaQR = params.get('mesa');
+      mesaActual = mesaQR ? mesaQR.trim() : (localStorage.getItem('cys_mesa') || '');
+
+      try {
+        carrito = JSON.parse(localStorage.getItem('cys_carrito_' + mesaActual) || '[]');
+      } catch (e) { carrito = []; }
+
+      await sincronizarInicial();
+      iniciarTrivia();
+      iniciarPollingMesa();
+    });
+
+    async function apiPost(payload) {
+      let intentos = 0;
+      while (intentos < 3) {
+        try {
+          const r = await fetch(URL_APPS_SCRIPT, { method: 'POST', body: JSON.stringify(payload) });
+          return await r.json();
+        } catch (err) {
+          intentos++;
+          if (intentos >= 3) throw err;
+          await new Promise(res => setTimeout(res, 1200));
+        }
+      }
+    }
+
+    async function sincronizarInicial() {
+      try {
+        const res = await apiPost({ action: 'init_cliente', mesa: mesaActual });
+        if (res.estado !== 'exito') throw new Error(res.mensaje || 'Error de lectura');
+
+        document.getElementById('uiBrandName').innerText = res.config.nombreRestaurante;
+        document.getElementById('uiBrandSub').innerText = res.config.subtitulo;
+        document.getElementById('uiCurrencyNote').innerText = res.config.notaMoneda;
+
+        menuData = res.menu || [];
+        listaMesasDisponibles = res.listaMesas || [];
+        mesaInfoServidor = res.mesaInfo || {};
+        ordenesSesion = res.ordenesSesion || [];
+
+        document.getElementById('fullLoader').style.display = 'none';
+
+        if (!mesaActual) {
+          abrirSelectorMesa(true);
+        } else {
+          localStorage.setItem('cys_mesa', mesaActual);
+          document.getElementById('uiMesaPill').innerText = 'MESA ' + mesaActual;
+          verificarSesionPreviaAntiErrores();
+        }
+
+        construirCategorias();
+        renderDestacados();
+        renderMenu();
+        actualizarBarraCarrito();
+        renderVistaMesa();
+      } catch (e) {
+        document.getElementById('loaderMsg').innerHTML =
+          'No pudimos conectar con el restaurante.<br><br><button class="btn-gold-full" style="max-width:220px;" onclick="location.reload()">Reintentar conexión</button>';
+      }
+    }
+
+    // ========================================================================
+    // REGLA HUMANA ANTI-ERRORES: ¿MESA CON CUENTA ANTERIOR SIN LIBERAR?
+    // ========================================================================
+    function verificarSesionPreviaAntiErrores() {
+      const sesionActivaServer = mesaInfoServidor.idSesion || '';
+      const sesionGuardadaLocal = localStorage.getItem('cys_sesion_' + mesaActual) || '';
+
+      if (sesionActivaServer && mesaInfoServidor.estado !== 'LIBRE' && sesionGuardadaLocal !== sesionActivaServer) {
+        const cont = document.getElementById('modalSeguridadContent');
+        cont.innerHTML = `
+          <div class="sheet-handle"></div>
+          <span class="mkt-badge">VERIFICACIÓN DE MESA ${mesaActual}</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:25px; margin:10px 0 6px;">Esta mesa tiene una orden activa</h3>
+          <p style="font-size:13px; color:var(--silver-muted); line-height:1.5; margin-bottom:18px;">
+            Para proteger tu cuenta y evitar cruces con comensales anteriores, confírmanos tu situación:
+          </p>
+          <button class="btn-gold-full" onclick="unirseASesionExist('${sesionActivaServer}')">
+            🥂 VENGO CON ESTE GRUPO (SUMAR A LA MESA)
+          </button>
+          <button class="btn-silver-outline" style="border-color:rgba(198,155,60,0.45); color:var(--ivory);" onclick="solicitarLiberacionAdmin()">
+            ✨ SOMOS NUEVOS CLIENTES (PEDIR NUEVA CUENTA)
+          </button>
+        `;
+        abrirModal('modalSeguridadMesa');
+      }
+    }
+
+    function unirseASesionExist(idSes) {
+      localStorage.setItem('cys_sesion_' + mesaActual, idSes);
+      cerrarModal('modalSeguridadMesa');
+      showToast('Conectado a la cuenta actual de la Mesa ' + mesaActual);
+    }
+
+    async function solicitarLiberacionAdmin() {
+      const cont = document.getElementById('modalSeguridadContent');
+      cont.innerHTML = `
+        <div style="text-align:center; padding:18px 8px;">
+          <div class="spinner-gold" style="margin:0 auto 16px;"></div>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:24px; margin:0 0 8px; color:var(--gold-bright);">Notificando al Anfitrión</h3>
+          <p style="font-size:13px; color:var(--silver-muted); line-height:1.5;">
+            Solicitamos la apertura limpia de la <b>Mesa ${mesaActual}</b>. Apenas el administrador confirme el cierre de la mesa anterior, tu carta se habilitará automáticamente.
+          </p>
+        </div>
+      `;
+      esperandoLiberacion = true;
+      try {
+        await apiPost({
+          action: 'alerta_servicio',
+          mesa: mesaActual,
+          tipoAlerta: 'SOLICITA_LIBERACION',
+          detalle: 'Nuevos comensales en mesa solicitan iniciar cuenta desde cero'
+        });
+      } catch (e) {
+        showToast('Error de red al notificar. Intenta nuevamente.');
+      }
+    }
+
+    function abrirSelectorMesa(obligatorio = false) {
+      const opcionesHTML = (listaMesasDisponibles.length > 0
+        ? listaMesasDisponibles
+        : Array.from({ length: 12 }, (_, i) => ({ numero: String(i + 1), zona: 'SALÓN' }))
+      ).map(m => `
+        <div class="opt-choice ${String(m.numero) === String(mesaActual) ? 'selected' : ''}" onclick="seleccionarMesaManual('${m.numero}')">
+          <span><strong>Mesa ${m.numero}</strong> · <small style="color:var(--silver-muted);">${m.zona}</small></span>
+          <span style="color:var(--gold);">Elegir →</span>
+        </div>
+      `).join('');
+
+      document.getElementById('modalSeguridadContent').innerHTML = `
+        <div class="sheet-handle"></div>
+        <h3 style="font-family:'Cormorant Garamond',serif; font-size:24px; margin:0 0 6px;">Bienvenido a Carnes y Salsas</h3>
+        <p style="font-size:12.5px; color:var(--silver-muted); margin-bottom:14px;">Selecciona el número de tu mesa para comenzar tu experiencia:</p>
+        <div style="max-height:52vh; overflow-y:auto;">${opcionesHTML}</div>
+        ${!obligatorio ? `<button class="btn-silver-outline" onclick="cerrarModal('modalSeguridadMesa')">Cancelar</button>` : ''}
+      `;
+      abrirModal('modalSeguridadMesa');
+    }
+
+    function seleccionarMesaManual(num) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('mesa', num);
+      localStorage.setItem('cys_mesa', num);
+      window.location.href = url.toString();
+    }
+
+    // ========================================================================
+    // RENDERIZADO DE LA CARTA (Neuromarketing Visual)
+    // ========================================================================
+    function construirCategorias() {
+      const tipos = ['TODAS', ...new Set(menuData.map(p => p.tipo))];
+      const wrap = document.getElementById('catPills');
+      wrap.innerHTML = tipos.map(t => `
+        <button class="cat-pill ${t === categoriaActiva ? 'active' : ''}" onclick="filtrarCategoria('${t.replace(/'/g, "\\'")}')">
+          ${t}
+        </button>
+      `).join('');
+    }
+
+    function filtrarCategoria(cat) {
+      categoriaActiva = cat;
+      construirCategorias();
+      renderMenu();
+    }
+
+    function renderDestacados() {
+      const destacados = menuData.filter(p => p.destacado);
+      const wrap = document.getElementById('featuredWrapper');
+      if (destacados.length === 0) { wrap.style.display = 'none'; return; }
+      wrap.style.display = 'block';
+
+      document.getElementById('featuredList').innerHTML = destacados.map(p => `
+        <div class="featured-card" onclick="abrirPersonalizador('${p.id}')">
+          ${p.imagen ? `<img src="${p.imagen}" alt="${p.nombre}" loading="lazy" />` : ''}
+          <div class="featured-overlay">
+            <span class="mkt-badge">${p.etiqueta || 'RECOMENDADO DEL CHEF'}</span>
+            <div class="featured-info">
+              <h3>${p.nombre}</h3>
+              <div class="featured-bottom">
+                <span style="font-size:11px; color:var(--silver);">Personalizar corte →</span>
+                <span class="neuro-price">${p.precioCarta}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderMenu() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtrados = menuData.filter(p => {
+        const coincideCat = categoriaActiva === 'TODAS' || p.tipo === categoriaActiva;
+        const coincideTxt = !q || p.nombre.toLowerCase().includes(q) || p.descripcion.toLowerCase().includes(q);
+        return coincideCat && coincideTxt;
+      });
+
+      const agrupado = {};
+      filtrados.forEach(p => {
+        if (!agrupado[p.tipo]) agrupado[p.tipo] = [];
+        agrupado[p.tipo].push(p);
+      });
+
+      const cont = document.getElementById('menuContainer');
+      if (Object.keys(agrupado).length === 0) {
+        cont.innerHTML = `<p style="text-align:center; color:var(--silver-muted); padding:40px 0; font-size:13px;">No encontramos platos con ese criterio.</p>`;
+        return;
+      }
+
+      cont.innerHTML = Object.keys(agrupado).map(cat => `
+        <h3 class="cat-block-title">${cat}</h3>
+        ${agrupado[cat].map(p => `
+          <div class="dish-card ${p.destacado || p.etiqueta ? 'highlight-frame' : ''}" onclick="abrirPersonalizador('${p.id}')">
+            <div class="dish-body">
+              <div>
+                ${p.etiqueta ? `<span class="dish-tag-inline">${p.etiqueta}</span>` : ''}
+                <h4 class="dish-title">${p.nombre}</h4>
+                <p class="dish-desc">${p.descripcion}</p>
+              </div>
+              <div class="dish-footer">
+                <span class="neuro-price">${p.precioCarta}</span>
+              </div>
+            </div>
+            <div class="dish-media">
+              ${p.imagen ? `<img src="${p.imagen}" alt="${p.nombre}" loading="lazy" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:28px;">🥩</div>`}
+              <button class="btn-plus-gold" aria-label="Agregar">+</button>
+            </div>
+          </div>
+        `).join('')}
+      `).join('');
+    }
+
+    // ========================================================================
+    // PERSONALIZADOR DE PLATO + UPSELLING DE UN TOQUE
+    // ========================================================================
+    function abrirPersonalizador(idPlato) {
+      platoSeleccionado = menuData.find(p => p.id === idPlato);
+      if (!platoSeleccionado) return;
+
+      const gruposOpc = parseOpciones(platoSeleccionado.opcionesRaw);
+      const listaAd = parseAdiciones(platoSeleccionado.adicionesRaw);
+
+      estadoModalPlato = { cant: 1, opciones: {}, adiciones: {} };
+      gruposOpc.forEach((g, idx) => { estadoModalPlato.opciones[idx] = g.valores[0]; });
+
+      dibujarInteriorModalPlato(gruposOpc, listaAd);
+      abrirModal('modalPlato');
+    }
+
+    function dibujarInteriorModalPlato(gruposOpc, listaAd) {
+      const p = platoSeleccionado;
+      let extraAd = 0;
+      Object.values(estadoModalPlato.adiciones).forEach(ad => { if (ad) extraAd += ad.precio; });
+      const subtotal = Math.round((p.precioCarta + extraAd) * estadoModalPlato.cant * 10) / 10;
+
+      const opcHTML = gruposOpc.map((g, gIdx) => `
+        <div class="opt-group">
+          <div class="opt-header">
+            <span class="opt-title">${g.titulo}</span>
+            <span class="opt-req">Obligatorio</span>
+          </div>
+          ${g.valores.map(val => `
+            <div class="opt-choice ${estadoModalPlato.opciones[gIdx] === val ? 'selected' : ''}"
+                 onclick="elegirOpcionPlato(${gIdx}, '${val.replace(/'/g, "\\'")}')">
+              <span>${val}</span>
+              <span style="color:var(--gold-bright);">${estadoModalPlato.opciones[gIdx] === val ? '●' : '○'}</span>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+
+      const adHTML = listaAd.length > 0 ? `
+        <div class="opt-group">
+          <div class="opt-header">
+            <span class="opt-title">✨ Eleva tu corte</span>
+            <span style="font-size:10.5px; color:var(--silver-muted);">Opcional</span>
+          </div>
+          ${listaAd.map((ad, aIdx) => {
+            const activo = !!estadoModalPlato.adiciones[aIdx];
+            return `
+              <div class="opt-choice ${activo ? 'selected' : ''}" onclick="toggleAdicionPlato(${aIdx})">
+                <span>${ad.nombre}</span>
+                <span style="color:var(--gold-bright); font-weight:700;">+${ad.precio} ${activo ? '✓' : ''}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      document.getElementById('modalPlatoContent').innerHTML = `
+        <div class="sheet-handle"></div>
+        ${p.imagen ? `<img src="${p.imagen}" style="width:100%; height:175px; object-fit:cover; border-radius:14px; margin-bottom:12px;" />` : ''}
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:24px; margin:0;">${p.nombre}</h3>
+          <span class="neuro-price" style="font-size:26px;">${p.precioCarta}</span>
+        </div>
+        <p style="font-size:12.5px; color:var(--silver-muted); line-height:1.45; margin:6px 0 0;">${p.descripcion}</p>
+
+        ${opcHTML}
+        ${adHTML}
+
+        <div class="opt-group">
+          <span class="opt-title" style="display:block; margin-bottom:6px;">Nota para el parrillero</span>
+          <input type="text" id="notaItemInput" class="input-luxury" placeholder="Ej. Sin cebolla, salsa aparte..." />
+        </div>
+
+        <div style="display:flex; gap:12px; align-items:center; margin-top:18px;">
+          <div style="display:flex; align-items:center; background:var(--surface-elevated); border:1px solid var(--silver-border); border-radius:12px; padding:6px 10px; gap:14px;">
+            <button onclick="cambiarCantPlato(-1)" style="background:none;border:none;color:var(--ivory);font-size:18px;cursor:pointer;">−</button>
+            <strong style="font-size:15px;">${estadoModalPlato.cant}</strong>
+            <button onclick="cambiarCantPlato(1)" style="background:none;border:none;color:var(--gold-bright);font-size:18px;cursor:pointer;">+</button>
+          </div>
+          <button class="btn-gold-full" style="margin-top:0; flex:1;" onclick="confirmarAgregarCarrito()">
+            AGREGAR A MI ORDEN · ${subtotal}
+          </button>
+        </div>
+      `;
+    }
+
+    function elegirOpcionPlato(gIdx, val) {
+      estadoModalPlato.opciones[gIdx] = val;
+      dibujarInteriorModalPlato(parseOpciones(platoSeleccionado.opcionesRaw), parseAdiciones(platoSeleccionado.adicionesRaw));
+    }
+
+    function toggleAdicionPlato(aIdx) {
+      const listaAd = parseAdiciones(platoSeleccionado.adicionesRaw);
+      if (estadoModalPlato.adiciones[aIdx]) delete estadoModalPlato.adiciones[aIdx];
+      else estadoModalPlato.adiciones[aIdx] = listaAd[aIdx];
+      dibujarInteriorModalPlato(parseOpciones(platoSeleccionado.opcionesRaw), listaAd);
+    }
+
+    function cambiarCantPlato(delta) {
+      estadoModalPlato.cant = Math.max(1, estadoModalPlato.cant + delta);
+      dibujarInteriorModalPlato(parseOpciones(platoSeleccionado.opcionesRaw), parseAdiciones(platoSeleccionado.adicionesRaw));
+    }
+
+    function confirmarAgregarCarrito() {
+      const gruposOpc = parseOpciones(platoSeleccionado.opcionesRaw);
+      const notaInput = document.getElementById('notaItemInput');
+      const opcElegidas = gruposOpc.map((g, i) => ({ grupo: g.titulo, valor: estadoModalPlato.opciones[i] }));
+      const adElegidas = Object.values(estadoModalPlato.adiciones);
+      const extraPrecio = adElegidas.reduce((acc, a) => acc + a.precio, 0);
+
+      carrito.push({
+        id: platoSeleccionado.id,
+        tipo: platoSeleccionado.tipo,
+        nombre: platoSeleccionado.nombre,
+        precioUnitCarta: Math.round((platoSeleccionado.precioCarta + extraPrecio) * 10) / 10,
+        cantidad: estadoModalPlato.cant,
+        opciones: opcElegidas,
+        adiciones: adElegidas,
+        notaItem: notaInput ? notaInput.value.trim() : ''
+      });
+
+      guardarCarritoLocal();
+      actualizarBarraCarrito();
+      cerrarModal('modalPlato');
+      showToast('✓ ' + platoSeleccionado.nombre + ' agregado a tu pedido');
+    }
+
+    function guardarCarritoLocal() {
+      localStorage.setItem('cys_carrito_' + mesaActual, JSON.stringify(carrito));
+    }
+
+    function actualizarBarraCarrito() {
+      const bar = document.getElementById('cartFloatingBar');
+      if (carrito.length === 0) { bar.style.display = 'none'; return; }
+      const totalItems = carrito.reduce((s, i) => s + i.cantidad, 0);
+      const totalCarta = Math.round(carrito.reduce((s, i) => s + i.precioUnitCarta * i.cantidad, 0) * 10) / 10;
+      document.getElementById('cartFloatingCount').innerText = `${totalItems} ${totalItems === 1 ? 'plato seleccionado' : 'platos seleccionados'}`;
+      document.getElementById('cartFloatingTotal').innerText = totalCarta;
+      bar.style.display = 'flex';
+    }
+
+    // ========================================================================
+    // CARRITO + CROSS-SELLING INTELIGENTE + ENVÍO IDEMPOTENTE
+    // ========================================================================
+    function abrirModalCarrito() {
+      if (carrito.length === 0) return;
+      const nombreGuardado = localStorage.getItem('cys_comensal') || '';
+      const totalCarta = Math.round(carrito.reduce((s, i) => s + i.precioUnitCarta * i.cantidad, 0) * 10) / 10;
+
+      // Algoritmo de Cross-selling: Si no hay Bebida o Postre/Entrada en el carrito, sugiere 2
+      const tieneBebida = carrito.some(i => i.tipo.toLowerCase().includes('bebida'));
+      const idsEnCarrito = new Set(carrito.map(i => i.id));
+      const sugerencias = menuData.filter(p => {
+        if (idsEnCarrito.has(p.id)) return false;
+        if (!tieneBebida) return p.tipo.toLowerCase().includes('bebida');
+        return p.tipo.toLowerCase().includes('entrada') || p.tipo.toLowerCase().includes('postre');
+      }).slice(0, 2);
+
+      const upsellHTML = sugerencias.length > 0 ? `
+        <div class="upsell-strip">
+          <div style="font-size:11px; font-weight:700; color:var(--gold-bright); letter-spacing:1px; text-transform:uppercase; margin-bottom:8px;">
+            🍷 Maridaje perfecto para tu selección
+          </div>
+          ${sugerencias.map(s => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0;">
+              <div style="font-size:12.5px;"><strong>${s.nombre}</strong> <span style="color:var(--gold-bright); margin-left:6px;">${s.precioCarta}</span></div>
+              <button onclick="agregarSugeridoRapido('${s.id}')" style="background:rgba(198,155,60,0.2); border:1px solid var(--gold); color:var(--gold-bright); border-radius:8px; padding:5px 10px; font-size:11px; font-weight:700; cursor:pointer;">+ Sumar</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      document.getElementById('modalCarritoContent').innerHTML = `
+        <div class="sheet-handle"></div>
+        <h3 style="font-family:'Cormorant Garamond',serif; font-size:24px; margin:0 0 12px;">Tu Selección · Mesa ${mesaActual}</h3>
+
+        <div style="max-height:36vh; overflow-y:auto;">
+          ${carrito.map((it, idx) => {
+            const det = [
+              ...it.opciones.map(o => o.valor),
+              ...it.adiciones.map(a => '+' + a.nombre),
+              it.notaItem
+            ].filter(Boolean).join(' · ');
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--silver-border);">
+                <div style="padding-right:10px;">
+                  <div style="font-size:14px; font-weight:700;">${it.cantidad}x ${it.nombre}</div>
+                  ${det ? `<div style="font-size:11.5px; color:var(--silver-muted); margin-top:2px;">${det}</div>` : ''}
+                </div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="neuro-price" style="font-size:20px;">${Math.round(it.precioUnitCarta * it.cantidad * 10) / 10}</span>
+                  <button onclick="eliminarDelCarrito(${idx})" style="background:none;border:none;color:#E74C3C;font-size:18px;cursor:pointer;">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${upsellHTML}
+
+        <div style="margin-top:14px;">
+          <label style="font-size:11px; color:var(--silver); font-weight:600;">TU NOMBRE (Para identificar o dividir cuenta en la mesa)</label>
+          <input type="text" id="inputNombreComensal" class="input-luxury" value="${nombreGuardado}" placeholder="Ej. Andrés" />
+        </div>
+
+        <button id="btnConfirmarEnvio" class="btn-gold-full" onclick="enviarPedidoACocina()">
+          🔥 ENVIAR A PARRILLA · ${totalCarta}
+        </button>
+      `;
+      abrirModal('modalCarrito');
+    }
+
+    function agregarSugeridoRapido(idPlato) {
+      const s = menuData.find(p => p.id === idPlato);
+      if (!s) return;
+      const gruposOpc = parseOpciones(s.opcionesRaw);
+      carrito.push({
+        id: s.id,
+        tipo: s.tipo,
+        nombre: s.nombre,
+        precioUnitCarta: s.precioCarta,
+        cantidad: 1,
+        opciones: gruposOpc.map(g => ({ grupo: g.titulo, valor: g.valores[0] })),
+        adiciones: [],
+        notaItem: ''
+      });
+      guardarCarritoLocal();
+      actualizarBarraCarrito();
+      abrirModalCarrito();
+    }
+
+    function eliminarDelCarrito(idx) {
+      carrito.splice(idx, 1);
+      guardarCarritoLocal();
+      actualizarBarraCarrito();
+      if (carrito.length === 0) cerrarModal('modalCarrito');
+      else abrirModalCarrito();
+    }
+
+    async function enviarPedidoACocina() {
+      if (!mesaActual) { cerrarModal('modalCarrito'); return abrirSelectorMesa(true); }
+      const btn = document.getElementById('btnConfirmarEnvio');
+      const nombreComensal = (document.getElementById('inputNombreComensal').value || 'Titular').trim();
+      localStorage.setItem('cys_comensal', nombreComensal);
+
+      // Ticket único idempotente (evita duplicados si la señal falla y reintenta)
+      let ticketId = localStorage.getItem('cys_pending_ticket');
+      if (!ticketId) {
+        ticketId = 'TKT_' + mesaActual + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        localStorage.setItem('cys_pending_ticket', ticketId);
+      }
+
+      btn.disabled = true;
+      btn.innerText = 'TRANSMITIENDO COMANDA A COCINA...';
+
+      try {
+        const res = await apiPost({
+          action: 'crear_orden',
+          ticketId: ticketId,
+          mesa: mesaActual,
+          comensal: nombreComensal,
+          items: carrito
+        });
+
+        if (res.estado !== 'exito') throw new Error(res.mensaje || 'Error al registrar');
+
+        localStorage.removeItem('cys_pending_ticket');
+        localStorage.setItem('cys_sesion_' + mesaActual, res.idSesion);
+        carrito = [];
+        guardarCarritoLocal();
+        actualizarBarraCarrito();
+
+        mesaInfoServidor = res.mesaInfo;
+        ordenesSesion = res.ordenesSesion;
+        renderVistaMesa();
+
+        cerrarModal('modalCarrito');
+        cambiarTab('Mesa');
+        showToast('🔥 ¡Comanda recibida en cocina!');
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerText = '🔄 REINTENTAR ENVÍO A PARRILLA';
+        showToast('Señal débil. Tu selección está guardada, toca Reintentar.');
+      }
+    }
+
+    // ========================================================================
+    // VISTA MI MESA: TRACKER EN VIVO, CANCELACIÓN SEGURA Y DIVISIÓN DE CUENTA
+    // ========================================================================
+    function renderVistaMesa() {
+      const cont = document.getElementById('ordenesActivasContainer');
+      const cardCuenta = document.getElementById('resumenCuentaCard');
+      const dot = document.getElementById('dotOrdenActiva');
+      const lblSesion = document.getElementById('uiSesionCode');
+
+      if (!ordenesSesion || ordenesSesion.length === 0) {
+        dot.style.display = 'none';
+        lblSesion.innerText = 'MESA DISPONIBLE';
+        cardCuenta.style.display = 'none';
+        cont.innerHTML = `
+          <div class="status-card" style="text-align:center; padding:30px 18px;">
+            <div style="font-size:34px; margin-bottom:10px;">🍽️</div>
+            <h3 style="font-family:'Cormorant Garamond',serif; font-size:22px; margin:0 0 6px;">Aún no has enviado pedidos</h3>
+            <p style="font-size:12.5px; color:var(--silver-muted); margin-bottom:16px;">Explora nuestros cortes madurados y salsas artesanales en la carta.</p>
+            <button class="btn-gold-full" onclick="cambiarTab('Carta')">EXPLORAR LA CARTA</button>
+          </div>
+        `;
+        return;
+      }
+
+      dot.style.display = 'block';
+      lblSesion.innerText = 'ORDEN EN CURSO';
+      cardCuenta.style.display = 'block';
+
+      let totalAcumCarta = 0;
+      const porPersona = {};
+
+      cont.innerHTML = ordenesSesion.map(ord => {
+        totalAcumCarta += ord.subtotalCarta;
+        porPersona[ord.comensal] = Math.round(((porPersona[ord.comensal] || 0) + ord.subtotalCarta) * 10) / 10;
+
+        const etiquetaEstado = ord.estado === 'EN_ESPERA'
+          ? '⏳ Recibido · En fila de parrilla'
+          : (ord.estado === 'PREPARANDO' ? '🔥 En parrilla y emplatado' : '✓ Servido en tu mesa');
+
+        return `
+          <div class="status-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="font-size:12px; font-weight:700; color:var(--gold-bright);">👤 ${ord.comensal}</span>
+              <span class="order-status-pill st-${ord.estado}">${etiquetaEstado}</span>
+            </div>
+            <div style="font-size:13px; color:var(--ivory); white-space:pre-line; line-height:1.55;">${ord.resumen}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--silver-border);">
+              <span style="font-size:11px; color:var(--silver-muted); font-family:'JetBrains Mono',monospace;">#${ord.idOrden.slice(-5)}</span>
+              <div style="display:flex; align-items:center; gap:12px;">
+                ${ord.estado === 'EN_ESPERA'
+                  ? `<button onclick="cancelarOrdenCliente('${ord.idOrden}')" style="background:rgba(231,76,60,0.14); border:1px solid rgba(231,76,60,0.4); color:#F1948A; border-radius:8px; padding:5px 10px; font-size:11px; cursor:pointer;">Cancelar envío</button>`
+                  : ''}
+                <span class="neuro-price" style="font-size:22px;">${ord.subtotalCarta}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('uiTotalAcumuladoCarta').innerText = Math.round(totalAcumCarta * 10) / 10;
+
+      const personasKeys = Object.keys(porPersona);
+      document.getElementById('desglosePorPersona').innerHTML = personasKeys.length > 1
+        ? `<div style="font-weight:700; color:var(--ivory); margin-bottom:5px;">División automática por comensal:</div>` +
+          personasKeys.map(k => `<div style="display:flex; justify-content:space-between; padding:2px 0;"><span>${k}</span><strong style="color:var(--gold-bright);">${porPersona[k]}</strong></div>`).join('')
+        : `Titular en mesa: <strong style="color:var(--ivory);">${personasKeys[0]}</strong>`;
+    }
+
+    async function cancelarOrdenCliente(idOrden) {
+      if (!confirm('¿Deseas cancelar este pedido antes de que entre a parrilla?')) return;
+      try {
+        const res = await apiPost({
+          action: 'cancelar_orden_cliente',
+          mesa: mesaActual,
+          idSesion: mesaInfoServidor.idSesion,
+          idOrden: idOrden
+        });
+        if (res.estado === 'exito') {
+          mesaInfoServidor = res.mesaInfo;
+          ordenesSesion = res.ordenesSesion;
+          renderVistaMesa();
+          showToast('Orden cancelada correctamente.');
+        } else {
+          showToast(res.mensaje || 'No fue posible cancelar.');
+          sincronizarEstadoSilencioso();
+        }
+      } catch (e) {
+        showToast('Error de conexión al intentar cancelar.');
+      }
+    }
+
+    // ========================================================================
+    // SERVICIO A LA MESA Y SOLICITUD DE CUENTA
+    // ========================================================================
+    async function llamarMeseroRapido() {
+      if (!mesaActual) return abrirSelectorMesa(true);
+      try {
+        await apiPost({ action: 'alerta_servicio', mesa: mesaActual, tipoAlerta: 'LLAMAR_MESERO', detalle: 'Solicitud de asistencia en mesa' });
+        showToast('🛎️ Nuestro personal ya va en camino a la Mesa ' + mesaActual);
+      } catch (e) {
+        showToast('No pudimos enviar el aviso. Intenta de nuevo.');
+      }
+    }
+
+    function abrirModalPedirCuenta() {
+      const subtotal = ordenesSesion.reduce((s, o) => s + o.subtotalCarta, 0);
+      const propinaSug = Math.round(subtotal * 0.1 * 10) / 10;
+
+      document.getElementById('modalCuentaContent').innerHTML = `
+        <div class="sheet-handle"></div>
+        <h3 style="font-family:'Cormorant Garamond',serif; font-size:24px; margin:0 0 6px;">Solicitar la Cuenta · Mesa ${mesaActual}</h3>
+        <p style="font-size:12.5px; color:var(--silver-muted); margin-bottom:14px;">Elige tu medio de pago para que el mesero llegue preparado a tu mesa:</p>
+
+        <div class="opt-choice selected" id="mp_DATÁFONO" onclick="selMetodoPago('DATÁFONO')">
+          <span>💳 Datáfono (Tarjeta Débito / Crédito)</span><span style="color:var(--gold-bright);">●</span>
+        </div>
+        <div class="opt-choice" id="mp_NEQUI_TRANSFERENCIA" onclick="selMetodoPago('NEQUI_TRANSFERENCIA')">
+          <span>📲 Nequi / Transferencia QR</span><span style="color:var(--gold-bright);">○</span>
+        </div>
+        <div class="opt-choice" id="mp_EFECTIVO" onclick="selMetodoPago('EFECTIVO')">
+          <span>💵 Efectivo</span><span style="color:var(--gold-bright);">○</span>
+        </div>
+
+        <div style="margin-top:14px; padding:12px; background:var(--surface-elevated); border-radius:12px; border:1px solid var(--silver-border); display:flex; justify-content:space-between; align-items:center;">
+          <label for="chkPropina" style="font-size:12.5px; cursor:pointer;">Incluir servicio voluntario sugerido (10%: <strong style="color:var(--gold-bright);">${propinaSug}</strong>)</label>
+          <input type="checkbox" id="chkPropina" checked style="width:18px; height:18px; accent-color:var(--gold);" />
+        </div>
+
+        <button class="btn-gold-full" onclick="confirmarSolicitudCuenta()">🧾 ENVIAR CUENTA A MI MESA</button>
+      `;
+      window._metodoPagoElegido = 'DATÁFONO';
+      abrirModal('modalCuenta');
+    }
+
+    function selMetodoPago(met) {
+      window._metodoPagoElegido = met;
+      ['DATÁFONO', 'NEQUI_TRANSFERENCIA', 'EFECTIVO'].forEach(m => {
+        const el = document.getElementById('mp_' + m);
+        if (!el) return;
+        el.classList.toggle('selected', m === met);
+        el.querySelector('span:last-child').innerText = m === met ? '●' : '○';
+      });
+    }
+
+    async function confirmarSolicitudCuenta() {
+      const conPropina = document.getElementById('chkPropina').checked;
+      const detalle = `Pago: ${window._metodoPagoElegido} | Servicio 10%: ${conPropina ? 'SÍ' : 'NO'}`;
+      cerrarModal('modalCuenta');
+      try {
+        await apiPost({ action: 'alerta_servicio', mesa: mesaActual, tipoAlerta: 'PEDIR_CUENTA', detalle: detalle });
+        showToast('🧾 Cuenta solicitada (' + window._metodoPagoElegido + '). Enseguida te atendemos.');
+      } catch (e) {
+        showToast('Error de señal. Por favor intenta de nuevo.');
+      }
+    }
+
+    // ========================================================================
+    // POLLING INTELIGENTE (Tracker de Cocina + Desbloqueo de Liberación)
+    // ========================================================================
+    function iniciarPollingMesa() {
+      if (pollingInterval) clearInterval(pollingInterval);
+      pollingInterval = setInterval(() => {
+        if (document.visibilityState === 'visible' && mesaActual) {
+          sincronizarEstadoSilencioso();
+        }
+      }, 7000);
+    }
+
+    async function sincronizarEstadoSilencioso() {
+      try {
+        const res = await apiPost({ action: 'estado_mesa', mesa: mesaActual });
+        if (res.estado !== 'exito') return;
+
+        mesaInfoServidor = res.mesaInfo || {};
+        ordenesSesion = res.ordenesSesion || [];
+
+        if (esperandoLiberacion) {
+          if (mesaInfoServidor.estado === 'LIBRE' || !mesaInfoServidor.idSesion) {
+            esperandoLiberacion = false;
+            localStorage.removeItem('cys_sesion_' + mesaActual);
+            cerrarModal('modalSeguridadMesa');
+            showToast('✨ ¡Mesa habilitada! Bienvenidos a Carnes y Salsas.');
+          } else if (mesaInfoServidor.alerta === 'RECHAZADA_TEMPORAL') {
+            esperandoLiberacion = false;
+            verificarSesionPreviaAntiErrores();
+            showToast('El anfitrión indicó que la cuenta actual aún sigue abierta.');
+          }
+        }
+        renderVistaMesa();
+      } catch (e) {}
+    }
+
+    function cambiarTab(tab) {
+      ['Carta', 'Mesa', 'Juegos'].forEach(t => {
+        document.getElementById('view' + t).classList.toggle('active', t === tab);
+        document.getElementById('tabBtn' + t).classList.toggle('active', t === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ========================================================================
+    // ENTRETENIMIENTO DE MESA (ORÁCULO & TRIVIA DE PARRILLA)
+    // ========================================================================
+    const retosOraculo = [
+      '🥂 Brindis del Maestro: Quien tenga el celular con menos batería propone el motivo del brindis de hoy.',
+      '🥩 Confesión Gourmet: Cada persona en la mesa debe decir cuál ha sido la mejor comida de su vida.',
+      '🍨 Decisión de Oro: La persona sentada más cerca del pasillo elige qué postre compartirán al final.',
+      '📵 Pacto de Brasas: Los próximos 10 minutos nadie toca el celular; el primero en mirarlo invita el próximo café.',
+      '🔥 Pregunta del Chef: Si solo pudieras comer un plato por el resto del año, ¿cuál de esta carta sería?'
+    ];
+
+    function girarOraculo() {
+      const box = document.getElementById('ruletaResultado');
+      let giros = 0;
+      const anim = setInterval(() => {
+        box.innerText = retosOraculo[Math.floor(Math.random() * retosOraculo.length)];
+        giros++;
+        if (giros > 10) clearInterval(anim);
+      }, 75);
+    }
+
+    const bancoTrivia = [
+      {
+        p: '¿Por qué un buen corte debe reposar un par de minutos antes de cortarse en la mesa?',
+        o: ['Para que los jugos internos se redistribuyan y quede más tierno', 'Para que baje la sal de la superficie', 'Solo por tradición visual'],
+        c: 0
+      },
+      {
+        p: '¿Qué ingrediente clásico le da el toque ácido brillante al auténtico Chimichurri?',
+        o: ['Jugo de naranja dulce', 'Vinagre de vino de buena guarda', 'Crema de leche reducida'],
+        c: 1
+      },
+      {
+        p: '¿Qué indica el marmoleo (vetas blancas finas) dentro de un corte de res?',
+        o: ['Que la carne estuvo congelada', 'Grasa intramuscular que aporta máxima jugosidad y sabor al fundirse', 'Que debe asarse siempre bien cocido'],
+        c: 1
+      }
+    ];
+    let idxTrivia = 0;
+
+    function iniciarTrivia() { mostrarTriviaActual(); }
+    function mostrarTriviaActual() {
+      const item = bancoTrivia[idxTrivia];
+      document.getElementById('triviaPregunta').innerText = item.p;
+      document.getElementById('triviaFeedback').innerText = '';
+      document.getElementById('triviaOpciones').innerHTML = item.o.map((op, i) => `
+        <div class="opt-choice" onclick="responderTrivia(${i})"><span>${op}</span></div>
+      `).join('');
+    }
+    function responderTrivia(i) {
+      const item = bancoTrivia[idxTrivia];
+      document.getElementById('triviaFeedback').innerText = i === item.c
+        ? '✦ ¡Exacto! Tienes paladar de Maestro Parrillero.'
+        : '✕ Casi... La respuesta correcta era: "' + item.o[item.c] + '".';
+    }
+    function siguienteTrivia() {
+      idxTrivia = (idxTrivia + 1) % bancoTrivia.length;
+      mostrarTriviaActual();
+    }
+
+    // Auto-detector de actualizaciones en GitHub Pages
+    let versionLocal = document.querySelector('meta[name="app-version"]').content;
+    setInterval(async () => {
+      try {
+        const r = await fetch(window.location.href.split('?')[0] + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        const txt = await r.text();
+        const m = txt.match(/<meta name="app-version"\s+content="([^"]+)"/);
+        if (m && m[1] && m[1] !== versionLocal) document.getElementById('updateBanner').style.display = 'block';
+      } catch (e) {}
+    }, 10 * 60 * 1000);
+  </script>
+</body>
+</html>
