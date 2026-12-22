@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="3.6.0" />
+  <meta name="app-version" content="3.7.1" />
   <title>Carnes & Salsas — Carta Digital</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -225,7 +225,6 @@
       return adicionesData.filter(ad => { const reglas = String(ad.sugerirEn || 'TODOS').toLowerCase(); return reglas.includes('todos') || reglas.includes(catLow); });
     }
 
-    // Georreferencia 4 puntos en cliente (espejo de validación del backend)
     function distanciaMetros(lat1, lon1, lat2, lon2) {
       const R = 6371000, toRad = d => (d * Math.PI) / 180;
       const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
@@ -322,14 +321,18 @@
 
     function verificarSesionPreviaAntiErrores() {
       const sesServer = mesaInfoServidor.idSesion || '', sesLocal = localStorage.getItem('cys_sesion_' + mesaActual) || '';
-      if (sesServer && mesaInfoServidor.estado !== 'LIBRE' && sesLocal !== sesServer) {
+      if (!sesServer || mesaInfoServidor.estado === 'LIBRE') {
+        if (sesLocal) localStorage.removeItem('cys_sesion_' + mesaActual);
+        return;
+      }
+      if (sesLocal !== sesServer) {
         document.getElementById('modalSeguridadContent').innerHTML = `<div class="sheet-handle"></div><span class="mkt-badge">MESA ${mesaActual} CON CUENTA ABIERTA</span><h3 style="font-family:'Cormorant Garamond',serif; font-size:25px; margin:10px 0 6px;">¿Vienes con este grupo o acabas de llegar?</h3><p style="font-size:13px; color:var(--silver-muted); margin-bottom:16px;">Para evitar cruces o errores, confirma cómo deseas continuar:</p><button class="btn-gold-full" onclick="unirseASesionExist('${sesServer}')">🥂 SUMAR A ESTA CUENTA</button><button class="btn-silver-outline" style="border-color:rgba(245,213,118,0.45); color:var(--ivory);" onclick="solicitarLiberacionAdmin()">✨ SOMOS NUEVOS CLIENTES (SOLICITAR LIBERACIÓN)</button>`;
         abrirModal('modalSeguridadMesa');
       }
     }
     function unirseASesionExist(idSes) { localStorage.setItem('cys_sesion_' + mesaActual, idSes); cerrarModal('modalSeguridadMesa'); showToast('Conectado a la cuenta de la Mesa ' + mesaActual); }
     async function solicitarLiberacionAdmin() {
-      document.getElementById('modalSeguridadContent').innerHTML = `<div style="text-align:center; padding:18px 8px;"><div class="spinner-gold" style="margin:0 auto 14px;"></div><h3 style="font-family:'Cormorant Garamond',serif; font-size:24px; color:var(--gold-bright);">Solicitando Apertura al Administrador</h3><p style="font-size:13px; color:var(--silver-muted);">En cuanto el encargado confirme el cierre de la mesa anterior, se habilitará tu carta.</p></div>`;
+      document.getElementById('modalSeguridadContent').innerHTML = `<div style="text-align:center; padding:18px 8px;"><div class="spinner-gold" style="margin:0 auto 14px;"></div><h3 style="font-family:'Cormorant Garamond',serif; font-size:24px; color:var(--gold-bright);">Solicitando Apertura al Administrador</h3><p style="font-size:13px; color:var(--silver-muted);">La cuenta anterior pasará a pendiente de pago en caja al aprobarse; luego se habilitará tu carta.</p></div>`;
       esperandoLiberacion = true; await apiPost({ action: 'alerta_servicio', mesa: mesaActual, tipoAlerta: 'SOLICITA_LIBERACION', detalle: 'Nuevos comensales solicitan abrir mesa limpia' });
     }
     function abrirSelectorMesa(obligatorio = false) {
@@ -462,9 +465,28 @@
       const cont = document.getElementById('ordenesActivasContainer'), card = document.getElementById('resumenCuentaCard'), dot = document.getElementById('dotOrdenActiva');
       if (!ordenesSesion.length) { dot.style.display = 'none'; card.style.display = 'none'; cont.innerHTML = `<div class="status-card" style="text-align:center;padding:28px;"><p style="color:var(--silver-muted);">Aún no tienes órdenes activas en esta mesa.</p><button class="btn-gold-full" onclick="cambiarTab('Carta')">IR A LA CARTA</button></div>`; return; }
       dot.style.display = 'block'; card.style.display = 'block'; let tot = 0; const porPersona = {};
-      cont.innerHTML = ordenesSesion.map(o => { tot += o.subtotalCarta; porPersona[o.comensal] = Math.round(((porPersona[o.comensal] || 0) + o.subtotalCarta) * 10) / 10; const lbl = o.estado === 'EN_ESPERA' ? '⏳ En fila' : (o.estado === 'PREPARANDO' ? '🔥 En cocina' : '✓ Entregado'); return `<div class="status-card"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>👤 ${o.comensal}</strong><span class="order-status-pill st-${o.estado}">${lbl}</span></div><div style="font-size:13px;white-space:pre-line;line-height:1.5;">${o.resumen}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--silver-border);">${o.estado === 'EN_ESPERA' ? `<button onclick="cancelarOrden('${o.idOrden}')" style="background:rgba(239,68,68,0.15);border:1px solid #EF4444;color:#FCA5A5;border-radius:8px;padding:4px 9px;font-size:11px;cursor:pointer;">Cancelar</button>` : '<span></span>'}<span class="neuro-price" style="font-size:21px;">${o.subtotalCarta}</span></div></div>`; }).join('');
+      cont.innerHTML = ordenesSesion.map(o => {
+        tot += o.subtotalCarta; porPersona[o.comensal] = Math.round(((porPersona[o.comensal] || 0) + o.subtotalCarta) * 10) / 10;
+        const lbl = o.estado === 'EN_ESPERA' ? '⏳ En fila' : (o.estado === 'PREPARANDO' ? '🔥 En cocina' : '✓ Entregado');
+        return `<div class="status-card"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>👤 ${o.comensal}</strong><span class="order-status-pill st-${o.estado}">${lbl}</span></div><div style="font-size:13px;white-space:pre-line;line-height:1.5;">${o.resumen}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--silver-border);">${o.estado === 'EN_ESPERA' ? `<div style="display:flex;gap:6px;"><button onclick="editarOrdenEnCola('${o.idOrden}')" style="background:rgba(245,213,118,0.14);border:1px solid var(--gold);color:var(--gold-bright);border-radius:8px;padding:4px 9px;font-size:11px;cursor:pointer;">Editar</button><button onclick="cancelarOrden('${o.idOrden}')" style="background:rgba(239,68,68,0.15);border:1px solid #EF4444;color:#FCA5A5;border-radius:8px;padding:4px 9px;font-size:11px;cursor:pointer;">Cancelar</button></div>` : '<span></span>'}<span class="neuro-price" style="font-size:21px;">${o.subtotalCarta}</span></div></div>`;
+      }).join('');
       document.getElementById('uiTotalAcumuladoCarta').innerText = Math.round(tot * 10) / 10; const keys = Object.keys(porPersona);
       document.getElementById('desglosePorPersona').innerHTML = keys.length > 1 ? keys.map(k => `<div style="display:flex;justify-content:space-between;"><span>${k}</span><strong style="color:var(--gold-bright);">${porPersona[k]}</strong></div>`).join('') : `Titular: <strong style="color:var(--ivory);">${keys[0]}</strong>`;
+    }
+    async function editarOrdenEnCola(idOrden) {
+      const ord = ordenesSesion.find(o => o.idOrden === idOrden); if (!ord) return;
+      const res = await apiPost({ action: 'cancelar_orden_cliente', mesa: mesaActual, idSesion: mesaInfoServidor.idSesion, idOrden });
+      if (res.estado !== 'exito') return showToast(res.mensaje || 'Ya entró en preparación.');
+      const itemsReconstruidos = (ord.items || []).map(it => ({
+        id: it.id, tipo: 'Carta', nombre: it.nombre, precioUnitCarta: Number(it.unitCarta || 0),
+        cantidad: Number(it.cantidad || 1), opciones: [], adiciones: [], notaItem: String(it.especificaciones || '')
+      }));
+      carrito = [...carrito, ...itemsReconstruidos];
+      guardarCarrito();
+      mesaInfoServidor = res.mesaInfo; ordenesSesion = res.ordenesSesion;
+      renderVistaMesa();
+      abrirModalCarrito();
+      showToast('Orden cargada para editar y reenviar.');
     }
     async function cancelarOrden(idOrden) { const res = await apiPost({ action: 'cancelar_orden_cliente', mesa: mesaActual, idSesion: mesaInfoServidor.idSesion, idOrden }); if (res.estado === 'exito') { mesaInfoServidor = res.mesaInfo; ordenesSesion = res.ordenesSesion; renderVistaMesa(); showToast('Orden cancelada.'); } else showToast(res.mensaje || 'Ya está en preparación.'); }
     async function llamarMeseroRapido() { if (!mesaActual) return abrirSelectorMesa(true); await apiPost({ action: 'alerta_servicio', mesa: mesaActual, tipoAlerta: 'LLAMAR_MESERO', detalle: 'Solicitud de asistencia' }); showToast('🛎️ Mesero notificado.'); }
