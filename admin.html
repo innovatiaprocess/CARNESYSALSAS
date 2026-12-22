@@ -3,1261 +3,348 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="1.0.0" />
-  <title>Carnes y Salsas — Panel de Control & Cocina</title>
-
-  <!-- Tipografías -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <meta name="app-version" content="3.2.0" />
+  <title>Carnes & Salsas — Panel Admin V3.2</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-
-  <!-- Librería ligera para generar los Códigos QR de cada mesa -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
   <style>
     :root {
-      --onyx: #0B0B0C;
-      --surface: #141517;
-      --surface-2: #1C1E22;
-      --gold: #C69B3C;
-      --gold-bright: #E5C158;
-      --silver: #BFC1C2;
-      --silver-muted: #8A8E93;
-      --border: rgba(191, 193, 194, 0.14);
-      --ivory: #F4EADE;
-
-      /* Semáforo Operativo */
-      --st-libre: #525760;
-      --st-espera: #E63946;
-      --st-adicion: #F77F00;
-      --st-preparando: #D4AF37;
-      --st-entregado: #2A9D8F;
-      --st-alerta: #38BDF8;
+      --onyx:#0B0B0C; --surface:#141517; --surface-2:#1C1E22; --gold:#C69B3C; --gold-bright:#E5C158;
+      --silver:#C5C8CC; --silver-muted:#8E9399; --border:rgba(197,200,204,0.15); --ivory:#F4EADE;
+      --st-libre:#525760; --st-espera:#E63946; --st-adicion:#F77F00; --st-preparando:#D4AF37; --st-entregado:#2A9D8F; --st-alerta:#38BDF8;
     }
-
     * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background-color: var(--onyx);
-      color: var(--ivory);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      min-height: 100vh;
-    }
-
-    #updateBanner {
-      display: none; position: fixed; top: 0; left: 0; width: 100%;
-      background: linear-gradient(90deg, var(--onyx), var(--gold), var(--onyx));
-      color: var(--onyx); font-weight: 800; font-size: 12px; text-align: center;
-      padding: 10px; z-index: 9999; cursor: pointer;
-    }
-
-    /* ==================== PANTALLA DE LOGIN CON PIN ==================== */
-    #loginScreen {
-      position: fixed; inset: 0; z-index: 2000;
-      background: radial-gradient(circle at 50% 25%, rgba(198,155,60,0.12), var(--onyx) 65%);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-    }
-    .login-card {
-      width: 100%; max-width: 390px;
-      background: var(--surface); border: 1px solid rgba(198,155,60,0.4);
-      border-radius: 20px; padding: 34px 28px; text-align: center;
-      box-shadow: 0 25px 60px rgba(0,0,0,0.85);
-    }
-    .brand-serif {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 30px; font-weight: 700; letter-spacing: 2px; margin: 0;
-      background: linear-gradient(135deg, #F4EADE, #D4AF37, #BFC1C2);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .pin-input {
-      width: 100%; text-align: center; font-family: 'JetBrains Mono', monospace;
-      font-size: 24px; letter-spacing: 10px; padding: 14px;
-      background: var(--onyx); border: 1px solid var(--border);
-      border-radius: 12px; color: var(--gold-bright); margin: 22px 0 16px;
-    }
-    .pin-input:focus { outline: none; border-color: var(--gold); }
-
-    /* ==================== BARRA SUPERIOR ADMIN ==================== */
-    .topbar {
-      position: sticky; top: 0; z-index: 100;
-      background: rgba(20, 21, 23, 0.96);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 22px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
-    }
-    .topbar-left { display: flex; align-items: center; gap: 16px; }
-    .live-indicator {
-      display: inline-flex; align-items: center; gap: 7px;
-      font-size: 11px; font-family: 'JetBrains Mono', monospace;
-      color: var(--silver); background: var(--surface-2);
-      padding: 5px 11px; border-radius: 99px; border: 1px solid var(--border);
-    }
-    .live-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: #2ECC71;
-      box-shadow: 0 0 8px #2ECC71; animation: blink 2s infinite;
-    }
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-
-    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .nav-pill {
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--silver); padding: 9px 15px; border-radius: 10px;
-      font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
-      transition: all 0.2s;
-    }
-    .nav-pill.active {
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      color: var(--onyx); border-color: var(--gold-bright); font-weight: 800;
-    }
-
-    .topbar-actions { display: flex; align-items: center; gap: 8px; }
-    .icon-btn {
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--ivory); padding: 8px 12px; border-radius: 10px;
-      font-size: 12px; cursor: pointer; font-family: inherit; font-weight: 600;
-    }
-    .icon-btn:hover { border-color: var(--gold); }
-
-    /* ==================== CONTENEDOR Y PESTAÑAS ==================== */
-    .tab-panel { display: none; padding: 20px 22px 40px; max-width: 1540px; margin: 0 auto; }
-    .tab-panel.active { display: block; }
-
-    /* Banner de Alertas Críticas (Liberación / Cuenta / Mesero) */
-    #criticalAlertsBar {
-      display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px;
-    }
-    .alert-strip {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 12px 16px; border-radius: 12px;
-      background: rgba(56, 189, 248, 0.12); border: 1px solid var(--st-alerta);
-      animation: pulseBorder 1.8s infinite;
-    }
-    .alert-strip.liberation {
-      background: rgba(230, 57, 70, 0.16); border-color: var(--st-espera);
-    }
-    @keyframes pulseBorder {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.25); }
-      50% { box-shadow: 0 0 18px 2px rgba(56, 189, 248, 0.3); }
-    }
-
-    /* Layout Salón + Cocina FIFO */
-    .operations-grid {
-      display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; align-items: start;
-    }
-    @media (max-width: 1024px) {
-      .operations-grid { grid-template-columns: 1fr; }
-    }
-
-    /* Leyenda Semáforo */
-    .legend-bar {
-      display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
-      padding: 10px 14px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border);
-      font-size: 11.5px; color: var(--silver);
-    }
-    .legend-item { display: flex; align-items: center; gap: 6px; }
-    .legend-swatch { width: 11px; height: 11px; border-radius: 3px; }
-
-    /* Tarjetas de Mesas */
-    .zone-title {
-      font-family: 'Cormorant Garamond', serif; font-size: 21px;
-      color: var(--gold-bright); margin: 18px 0 10px; letter-spacing: 1px;
-      border-bottom: 1px solid var(--border); padding-bottom: 5px;
-    }
-    .tables-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 13px;
-    }
-    .table-tile {
-      background: var(--surface); border: 2px solid var(--border);
-      border-radius: 15px; padding: 14px; cursor: pointer;
-      transition: transform 0.16s ease, box-shadow 0.2s; position: relative;
-      display: flex; flex-direction: column; justify-content: space-between; min-height: 132px;
-    }
-    .table-tile:hover { transform: translateY(-3px); }
-
-    /* Colores por Estado de Mesa */
-    .table-tile.st-LIBRE { border-color: rgba(191,193,194,0.16); opacity: 0.78; }
-    .table-tile.st-EN_ESPERA {
-      border-color: var(--st-espera);
-      background: linear-gradient(160deg, rgba(230,57,70,0.16), var(--surface) 70%);
-      box-shadow: 0 0 20px rgba(230, 57, 70, 0.22);
-    }
-    .table-tile.st-ADICION_ESPERA {
-      border-color: var(--st-adicion);
-      background: linear-gradient(160deg, rgba(247,127,0,0.16), var(--surface) 70%);
-    }
-    .table-tile.st-PREPARANDO {
-      border-color: var(--st-preparando);
-      background: linear-gradient(160deg, rgba(212,175,55,0.14), var(--surface) 70%);
-    }
-    .table-tile.st-ENTREGADO {
-      border-color: var(--st-entregado);
-      background: linear-gradient(160deg, rgba(42,157,143,0.14), var(--surface) 70%);
-    }
-
-    .table-num { font-size: 20px; font-weight: 800; color: var(--ivory); }
-    .table-status-tag {
-      font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
-      text-transform: uppercase; letter-spacing: 0.6px;
-    }
-    .tag-LIBRE { background: rgba(191,193,194,0.12); color: var(--silver-muted); }
-    .tag-EN_ESPERA { background: var(--st-espera); color: white; }
-    .tag-ADICION_ESPERA { background: var(--st-adicion); color: var(--onyx); }
-    .tag-PREPARANDO { background: var(--st-preparando); color: var(--onyx); }
-    .tag-ENTREGADO { background: var(--st-entregado); color: white; }
-
-    .table-alert-badge {
-      margin-top: 6px; padding: 4px 8px; border-radius: 7px;
-      background: rgba(56, 189, 248, 0.2); border: 1px solid var(--st-alerta);
-      color: #7DD3FC; font-size: 10.5px; font-weight: 700;
-    }
-    .table-total {
-      font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700;
-      color: var(--gold-bright); margin-top: 8px;
-    }
-    .table-timer {
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--silver-muted);
-    }
-
-    /* Columna Derecha: Fila de Despacho FIFO */
-    .fifo-panel {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px; position: sticky; top: 78px;
-      max-height: calc(100vh - 100px); overflow-y: auto;
-    }
-    .fifo-card {
-      background: var(--surface-2); border-left: 4px solid var(--st-espera);
-      border-radius: 12px; padding: 13px; margin-bottom: 12px;
-      border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
-    }
-    .fifo-card.prep { border-left-color: var(--st-preparando); }
-    .fifo-timer-pill {
-      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
-      padding: 3px 9px; border-radius: 6px; background: rgba(230,57,70,0.2); color: #FF8FA3;
-    }
-
-    /* Botones Generales */
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      color: var(--onyx); border: none; border-radius: 10px;
-      padding: 10px 16px; font-weight: 800; font-size: 12.5px;
-      cursor: pointer; font-family: inherit;
-    }
-    .btn-outline {
-      background: transparent; border: 1px solid var(--border);
-      color: var(--silver); border-radius: 10px; padding: 9px 14px;
-      font-weight: 600; font-size: 12px; cursor: pointer; font-family: inherit;
-    }
-    .btn-outline:hover { border-color: var(--gold); color: var(--ivory); }
-    .btn-danger {
-      background: rgba(230,57,70,0.15); border: 1px solid var(--st-espera);
-      color: #FF8FA3; border-radius: 10px; padding: 9px 14px;
-      font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit;
-    }
-    .btn-success {
-      background: rgba(42,157,143,0.22); border: 1px solid var(--st-entregado);
-      color: #64DFDF; border-radius: 10px; padding: 9px 14px;
-      font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit;
-    }
-
-    /* ==================== TAB 2: INVENTARIO / CARTA ==================== */
-    .menu-admin-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px;
-    }
-    .dish-admin-row {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 13px; padding: 13px 15px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    }
-    .switch {
-      position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0;
-    }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; inset: 0;
-      background-color: #3A3D45; transition: .25s; border-radius: 34px;
-    }
-    .slider:before {
-      position: absolute; content: ""; height: 18px; width: 18px;
-      left: 4px; bottom: 4px; background-color: white; transition: .25s; border-radius: 50%;
-    }
-    input:checked + .slider { background-color: var(--st-entregado); }
-    input:checked + .slider:before { transform: translateX(20px); }
-
-    /* ==================== TAB 3: MESAS & GENERADOR QR ==================== */
-    .qr-cards-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; margin-top: 20px;
-    }
-    .qr-tent-card {
-      background: #0E0F11; border: 2px solid var(--gold);
-      border-radius: 16px; padding: 20px 16px; text-align: center;
-      display: flex; flex-direction: column; align-items: center;
-    }
-    .qr-box-white {
-      background: #FFFFFF; padding: 10px; border-radius: 10px; margin: 12px 0;
-    }
-
-    /* ==================== TAB 4: CONTABILIDAD ==================== */
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;
-    }
-    .kpi-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px 20px;
-    }
-    .kpi-label { font-size: 11.5px; color: var(--silver-muted); text-transform: uppercase; letter-spacing: 1px; }
-    .kpi-value {
-      font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 700;
-      color: var(--gold-bright); margin-top: 8px;
-    }
-
-    /* ==================== MODAL DETALLE DE MESA ==================== */
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-      backdrop-filter: blur(5px); z-index: 1500;
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto;
-      background: var(--surface); border: 1px solid rgba(198,155,60,0.45);
-      border-radius: 20px; padding: 24px;
-    }
-    .input-dark {
-      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; color: var(--ivory);
-      font-family: inherit; font-size: 13px;
-    }
-    .input-dark:focus { outline: none; border-color: var(--gold); }
-
-    #toast {
-      position: fixed; bottom: 24px; right: 24px;
-      background: var(--surface-2); border: 1px solid var(--gold);
-      color: var(--ivory); padding: 13px 20px; border-radius: 12px;
-      font-size: 13px; font-weight: 600; z-index: 9999;
-      transform: translateY(120px); transition: transform 0.3s ease;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.85);
-    }
-    #toast.show { transform: translateY(0); }
-
-    /* ==================== MODO IMPRESIÓN TARJETAS QR ==================== */
+    body { margin:0; background:var(--onyx); color:var(--ivory); font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh; }
+    #loginScreen { position:fixed; inset:0; z-index:2000; background:radial-gradient(circle at 50% 25%, rgba(198,155,60,0.14), var(--onyx) 65%); display:flex; align-items:center; justify-content:center; padding:20px; }
+    .login-card { width:100%; max-width:390px; background:var(--surface); border:1px solid rgba(229,193,88,0.45); border-radius:20px; padding:34px 28px; text-align:center; }
+    .brand-serif { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:700; letter-spacing:2px; background:linear-gradient(135deg,#F4EADE,#E5C158,#C5C8CC); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .pin-input { width:100%; text-align:center; font-family:'JetBrains Mono',monospace; font-size:24px; letter-spacing:10px; padding:14px; background:var(--onyx); border:1px solid var(--border); border-radius:12px; color:var(--gold-bright); margin:20px 0 14px; }
+    .topbar { position:sticky; top:0; z-index:100; background:rgba(20,21,23,0.97); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .nav-pills { display:flex; gap:7px; flex-wrap:wrap; }
+    .nav-pill { background:var(--surface-2); border:1px solid var(--border); color:var(--silver); padding:8px 13px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer; }
+    .nav-pill.active { background:linear-gradient(135deg,var(--gold-bright),var(--gold)); color:var(--onyx); font-weight:800; }
+    .tab-panel { display:none; padding:20px; max-width:1540px; margin:0 auto; }
+    .tab-panel.active { display:block; }
+    .operations-grid { display:grid; grid-template-columns:1.55fr 1fr; gap:20px; align-items:start; }
+    @media (max-width:1024px) { .operations-grid { grid-template-columns:1fr; } }
+    .zone-title { font-family:'Cormorant Garamond',serif; font-size:21px; color:var(--gold-bright); margin:16px 0 10px; border-bottom:1px solid var(--border); padding-bottom:4px; }
+    .tables-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(162px,1fr)); gap:12px; }
+    .table-tile { background:var(--surface); border:2px solid var(--border); border-radius:15px; padding:13px; cursor:pointer; min-height:126px; display:flex; flex-direction:column; justify-content:space-between; }
+    .table-tile.st-EN_ESPERA { border-color:var(--st-espera); box-shadow:0 0 18px rgba(230,57,70,0.22); }
+    .table-tile.st-ADICION_ESPERA { border-color:var(--st-adicion); }
+    .table-tile.st-PREPARANDO { border-color:var(--st-preparando); }
+    .table-tile.st-ENTREGADO { border-color:var(--st-entregado); }
+    .fifo-panel { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px; position:sticky; top:76px; max-height:calc(100vh - 96px); overflow-y:auto; }
+    .fifo-card { background:var(--surface-2); border-left:4px solid var(--st-espera); border-radius:12px; padding:13px; margin-bottom:11px; }
+    .btn-gold { background:linear-gradient(135deg,var(--gold-bright),var(--gold)); color:var(--onyx); border:none; border-radius:10px; padding:9px 14px; font-weight:800; font-size:12px; cursor:pointer; }
+    .btn-outline { background:transparent; border:1px solid var(--border); color:var(--silver); border-radius:10px; padding:8px 12px; font-size:12px; cursor:pointer; }
+    .btn-success { background:rgba(42,157,143,0.22); border:1px solid var(--st-entregado); color:#64DFDF; border-radius:10px; padding:8px 12px; font-weight:700; font-size:12px; cursor:pointer; }
+    .btn-danger { background:rgba(230,57,70,0.16); border:1px solid var(--st-espera); color:#FF8FA3; border-radius:10px; padding:8px 12px; font-weight:700; font-size:12px; cursor:pointer; }
+    .input-dark { width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:9px 11px; color:var(--ivory); font-size:12.5px; }
+    .card-box { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px; }
+    .grid-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:12px; }
+    .qr-cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(205px,1fr)); gap:15px; margin-top:16px; }
+    .qr-tent-card { background:#0E0F11; border:2px solid var(--gold); border-radius:16px; padding:18px; text-align:center; display:flex; flex-direction:column; align-items:center; }
+    .qr-box-white { background:#FFF; padding:9px; border-radius:10px; margin:10px 0; }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:1500; display:none; align-items:center; justify-content:center; padding:16px; }
+    .modal-overlay.open { display:flex; }
+    .modal-box { width:100%; max-width:600px; max-height:90vh; overflow-y:auto; background:var(--surface); border:1px solid rgba(229,193,88,0.45); border-radius:20px; padding:22px; }
+    #toast { position:fixed; bottom:22px; right:22px; background:var(--surface-2); border:1px solid var(--gold); padding:12px 18px; border-radius:12px; font-size:12.5px; font-weight:700; z-index:9999; transform:translateY(120px); transition:transform 0.3s; }
+    #toast.show { transform:translateY(0); }
     @media print {
-      body { background: white !important; color: black !important; }
-      .topbar, #loginScreen, .no-print, #toast, #updateBanner { display: none !important; }
-      .tab-panel { display: none !important; padding: 0 !important; }
-      #tabMesasQR { display: block !important; }
-      .qr-cards-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
-      .qr-tent-card {
-        break-inside: avoid; page-break-inside: avoid;
-        background: #0B0B0C !important; color: #F4EADE !important;
-        -webkit-print-color-adjust: exact; print-color-adjust: exact;
-        border: 2px solid #C69B3C !important;
-      }
+      body { background:#FFF !important; color:#000 !important; }
+      .topbar, #loginScreen, .no-print, #toast { display:none !important; }
+      .tab-panel { display:none !important; }
+      #tabMesasQR { display:block !important; }
+      .qr-tent-card { break-inside:avoid; background:#0B0B0C !important; color:#F4EADE !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     }
   </style>
 </head>
 <body>
-
-  <div id="updateBanner" onclick="window.location.reload(true)">✦ NUEVA VERSIÓN DEL PANEL DISPONIBLE — CLIC PARA ACTUALIZAR ✦</div>
   <div id="toast">Notificación</div>
-
-  <!-- ==================== LOGIN DE ADMINISTRADOR ==================== -->
   <div id="loginScreen">
     <div class="login-card">
-      <h1 class="brand-serif">CARNES Y SALSAS</h1>
-      <p style="font-size:11px; letter-spacing:2px; color:var(--silver-muted); text-transform:uppercase; margin:6px 0 0;">Centro de Operaciones & Caja</p>
-      <input type="password" id="pinInput" class="pin-input" placeholder="••••" maxlength="10" onkeydown="if(event.key==='Enter')autenticarAdmin()" />
-      <button class="btn-gold" style="width:100%; padding:14px; font-size:14px;" id="btnLogin" onclick="autenticarAdmin()">INGRESAR AL SISTEMA</button>
-      <p id="loginError" style="color:var(--st-espera); font-size:12px; margin-top:12px; min-height:18px;"></p>
+      <div class="brand-serif">CARNES & SALSAS</div>
+      <p style="font-size:11px;color:var(--silver-muted);letter-spacing:1.8px;text-transform:uppercase;">Panel Operativo & Caja</p>
+      <input type="password" id="pinInput" class="pin-input" placeholder="••••" onkeydown="if(event.key==='Enter')autenticar()" />
+      <button class="btn-gold" style="width:100%;padding:13px;" onclick="autenticar()">INGRESAR</button>
+      <p id="loginError" style="color:var(--st-espera);font-size:12px;margin-top:10px;"></p>
     </div>
   </div>
 
-  <!-- ==================== HEADER OPERATIVO ==================== -->
   <header class="topbar">
-    <div class="topbar-left">
-      <div>
-        <div class="brand-serif" style="font-size:22px;">CARNES Y SALSAS</div>
-        <div style="font-size:10px; color:var(--silver-muted); letter-spacing:1.5px;">ADMINISTRACIÓN EN VIVO</div>
-      </div>
-      <div class="live-indicator">
-        <span class="live-dot"></span>
-        <span id="lastSyncText">Sincronizado</span>
-      </div>
+    <div>
+      <span class="brand-serif" style="font-size:21px;">CARNES & SALSAS</span>
+      <span id="syncLabel" style="margin-left:10px;font-size:11px;color:var(--silver-muted);font-family:'JetBrains Mono',monospace;">En vivo</span>
     </div>
-
     <nav class="nav-pills">
-      <button class="nav-pill active" id="pill_Salon" onclick="cambiarPestana('Salon')">🔥 Salón & Cocina <span id="badgePendientes"></span></button>
-      <button class="nav-pill" id="pill_Carta" onclick="cambiarPestana('Carta')">🥩 Carta / Agotados</button>
-      <button class="nav-pill" id="pill_MesasQR" onclick="cambiarPestana('MesasQR')">📱 Mesas & Códigos QR</button>
-      <button class="nav-pill" id="pill_Contabilidad" onclick="cambiarPestana('Contabilidad')">📊 Contabilidad Hoy</button>
+      <button class="nav-pill active" id="pill_Salon" onclick="cambiarTab('Salon')">🔥 Salón & Cocina <span id="badgeCola"></span></button>
+      <button class="nav-pill" id="pill_Ejecutivo" onclick="cambiarTab('Ejecutivo')">📅 Ejecutivo Semanal</button>
+      <button class="nav-pill" id="pill_Carta" onclick="cambiarTab('Carta')">🥩 Carta & Adiciones</button>
+      <button class="nav-pill" id="pill_MesasQR" onclick="cambiarTab('MesasQR')">📱 Mesas & QR</button>
+      <button class="nav-pill" id="pill_Caja" onclick="cambiarTab('Caja')">📊 Contabilidad</button>
     </nav>
-
-    <div class="topbar-actions">
-      <button class="icon-btn" id="btnSoundToggle" onclick="toggleSonido()" title="Alertas sonoras">🔔 Sonido: ON</button>
-      <button class="icon-btn" onclick="refrescarTodoManual()" title="Forzar lectura de Sheets">🔄 Sincronizar</button>
-      <button class="icon-btn" style="color:#FF8FA3;" onclick="cerrarSesionAdmin()">Salir</button>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-outline" id="btnSound" onclick="sonidoOn=!sonidoOn;this.innerText=sonidoOn?'🔔 ON':'🔕 OFF'">🔔 ON</button>
+      <button class="btn-outline" onclick="refrescarManual()">🔄</button>
+      <button class="btn-outline" style="color:#FF8FA3;" onclick="sessionStorage.clear();location.reload()">Salir</button>
     </div>
   </header>
 
-  <!-- ==================== PESTAÑA 1: SALÓN & COCINA ==================== -->
   <section id="tabSalon" class="tab-panel active">
-    <div id="criticalAlertsBar"></div>
-
+    <div id="alertsBar" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
     <div class="operations-grid">
-      <!-- Mapa Visual de Mesas -->
-      <div>
-        <div class="legend-bar">
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--st-libre);"></span> Libre</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--st-espera);"></span> Nuevo en Espera</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--st-adicion);"></span> Adición en Espera</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--st-preparando);"></span> En Parrilla</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--st-entregado);"></span> Servido (Cuenta Abierta)</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--st-alerta);"></span> Solicita Asistencia / Cuenta</div>
-        </div>
-
-        <div id="mapaMesasContainer"></div>
-      </div>
-
-      <!-- Fila de Despacho en Orden de Llegada (FIFO) -->
+      <div id="mapaMesas"></div>
       <aside class="fifo-panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-          <div>
-            <h3 style="margin:0; font-size:16px; color:var(--ivory);">Fila de Despacho (Parrilla)</h3>
-            <span style="font-size:11px; color:var(--silver-muted);">Orden estricto por tiempo de espera</span>
-          </div>
-          <span id="fifoCounter" style="font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; color:var(--gold-bright);">0 activas</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:16px;">Fila de Despacho (FIFO)</h3>
+          <span id="fifoCount" style="color:var(--gold-bright);font-weight:700;font-size:12px;">0</span>
         </div>
-        <div id="fifoQueueContainer"></div>
+        <div id="fifoList"></div>
       </aside>
     </div>
   </section>
 
-  <!-- ==================== PESTAÑA 2: CARTA & AGOTADOS ==================== -->
+  <section id="tabEjecutivo" class="tab-panel">
+    <div class="card-box">
+      <h3 style="margin:0 0 12px;color:var(--gold-bright);">Parámetros Rápidos (Sincronizados con CONFIG en Google Sheets)</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;">
+        <div><label style="font-size:11px;color:var(--silver);">MODO DE JORNADA</label><select id="cfgModo" class="input-dark"><option value="AUTO">AUTO (Horario & Día)</option><option value="AMBOS">AMBOS (Ejecutivo + Carta)</option><option value="SOLO_EJECUTIVO">SOLO_EJECUTIVO</option><option value="SOLO_NOCHE">SOLO_NOCHE</option></select></div>
+        <div><label style="font-size:11px;color:var(--silver);">PRECIO EJECUTIVO (CARTA)</label><input type="number" id="cfgPrecioEjec" class="input-dark" /></div>
+        <div><label style="font-size:11px;color:var(--silver);">PROPINA SUGERIDA (%)</label><input type="number" id="cfgPropina" class="input-dark" /></div>
+        <button class="btn-gold" style="height:38px;" onclick="guardarConfigRapida()">💾 Guardar en Sheets</button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-size:26px;">Programación Semanal del Ejecutivo (Lun–Dom)</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="filtroDiaEjec"></div>
+    </div>
+    <div class="grid-cards" id="ejecutivoAdminGrid"></div>
+  </section>
+
   <section id="tabCarta" class="tab-panel">
-    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
-      <div>
-        <h2 style="margin:0; font-family:'Cormorant Garamond',serif; font-size:26px;">Disponibilidad Instantánea de Carta</h2>
-        <p style="margin:4px 0 0; font-size:12.5px; color:var(--silver-muted);">Apaga cualquier plato agotado en tiempo real o recarga cambios hechos en Google Sheets.</p>
-      </div>
-      <div style="display:flex; gap:10px;">
-        <input type="text" id="buscarPlatoAdmin" class="input-dark" style="width:230px;" placeholder="Filtrar plato..." oninput="renderCartaAdmin()" />
-        <button class="btn-gold" onclick="limpiarCacheSheets()">⚡ Recargar Precios del Excel</button>
-      </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-size:26px;">Disponibilidad en Tiempo Real</h2>
+      <button class="btn-gold" onclick="limpiarCache()">⚡ Recargar desde Excel</button>
     </div>
-    <div class="menu-admin-grid" id="menuAdminGrid"></div>
+    <h3 style="color:var(--gold-bright);">Platos de la Carta</h3>
+    <div class="grid-cards" id="menuAdminGrid"></div>
+    <h3 style="color:var(--gold-bright);margin-top:24px;">Adiciones de la Carta</h3>
+    <div class="grid-cards" id="adicionesAdminGrid"></div>
   </section>
 
-  <!-- ==================== PESTAÑA 3: ORGANIZADOR DE MESAS & QR ==================== -->
   <section id="tabMesasQR" class="tab-panel">
-    <div class="no-print" style="background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:22px;">
-      <h2 style="margin:0 0 6px; font-family:'Cormorant Garamond',serif; font-size:25px;">Agregar o Reorganizar Mesas</h2>
-      <p style="margin:0 0 16px; font-size:12.5px; color:var(--silver-muted);">Define el número de mesa, la zona física y el orden en que aparece en el mapa.</p>
-
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:12px; align-items:end;">
-        <div>
-          <label style="font-size:11px; color:var(--silver);">NÚMERO / CÓDIGO DE MESA</label>
-          <input type="text" id="inpMesaNum" class="input-dark" placeholder="Ej. 13 o VIP-1" />
-        </div>
-        <div>
-          <label style="font-size:11px; color:var(--silver);">ZONA DEL RESTAURANTE</label>
-          <input type="text" id="inpMesaZona" class="input-dark" value="SALÓN PRINCIPAL" placeholder="Ej. TERRAZA VIP" />
-        </div>
-        <div>
-          <label style="font-size:11px; color:var(--silver);">ORDEN VISUAL</label>
-          <input type="number" id="inpMesaOrden" class="input-dark" value="1" min="1" />
-        </div>
-        <button class="btn-gold" style="height:40px;" onclick="guardarConfigMesa(false)">💾 Guardar Mesa</button>
+    <div class="card-box no-print">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
+        <div><label style="font-size:11px;color:var(--silver);">NÚMERO MESA</label><input type="text" id="mNum" class="input-dark" placeholder="Ej. 13" /></div>
+        <div><label style="font-size:11px;color:var(--silver);">ZONA</label><input type="text" id="mZona" class="input-dark" value="SALÓN PRINCIPAL" /></div>
+        <div><label style="font-size:11px;color:var(--silver);">ORDEN</label><input type="number" id="mOrd" class="input-dark" value="1" /></div>
+        <button class="btn-gold" style="height:38px;" onclick="guardarMesa()">💾 Guardar Mesa</button>
       </div>
-
-      <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:12px; align-items:end; justify-content:space-between;">
-        <div style="flex:1; min-width:260px;">
-          <label style="font-size:11px; color:var(--silver);">URL PÚBLICA DE LA CARTA (`index.html` en GitHub Pages)</label>
-          <input type="text" id="inpBaseUrlQR" class="input-dark" oninput="generarTarjetasQR()" />
-        </div>
-        <button class="btn-gold" style="height:40px;" onclick="window.print()">🖨️ Imprimir Tarjetas QR para Mesas</button>
+      <div style="display:flex;gap:10px;align-items:end;margin-top:14px;">
+        <div style="flex:1;"><label style="font-size:11px;color:var(--silver);">URL PÚBLICA CARTA</label><input type="text" id="baseQrUrl" class="input-dark" oninput="renderQRs()" /></div>
+        <button class="btn-gold" style="height:38px;" onclick="window.print()">🖨️ Imprimir QRs</button>
       </div>
     </div>
-
-    <div class="qr-cards-grid" id="qrCardsContainer"></div>
+    <div class="qr-cards-grid" id="qrGrid"></div>
   </section>
 
-  <!-- ==================== PESTAÑA 4: CONTABILIDAD & MÉTRICAS ==================== -->
-  <section id="tabContabilidad" class="tab-panel">
-    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px;">
-      <div>
-        <h2 style="margin:0; font-family:'Cormorant Garamond',serif; font-size:27px;">Balance Contable del Día (COP)</h2>
-        <p style="margin:4px 0 0; font-size:12.5px; color:var(--silver-muted);">Cifras convertidas automáticamente a pesos colombianos reales y respaldadas en la pestaña ORDENES.</p>
-      </div>
-      <a href="https://docs.google.com/spreadsheets/d/1xs0X_1HIDlSFP_UiZuiEswqnQE97G6vq1nDQxc9zOYY/edit" target="_blank" rel="noopener" class="btn-gold" style="text-decoration:none;">📗 Abrir Libro en Google Sheets</a>
-    </div>
-
-    <div class="kpi-grid" id="kpiContableGrid"></div>
-
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:20px;">
-      <div class="kpi-card">
-        <h3 style="margin:0 0 14px; font-size:16px; color:var(--ivory);">Recaudo por Medio de Pago</h3>
-        <div id="desgloseMetodosPago"></div>
-      </div>
-      <div class="kpi-card">
-        <h3 style="margin:0 0 14px; font-size:16px; color:var(--ivory);">Ranking de Platos Vendidos Hoy</h3>
-        <div id="rankingPlatosHoy"></div>
-      </div>
+  <section id="tabCaja" class="tab-panel">
+    <div class="grid-cards" id="kpiCaja"></div>
+    <div class="grid-cards" style="margin-top:16px;">
+      <div class="card-box"><h3 style="margin-top:0;">Por Medio de Pago</h3><div id="cajaMetodos"></div></div>
+      <div class="card-box"><h3 style="margin-top:0;">Ranking de Hoy</h3><div id="cajaRanking"></div></div>
     </div>
   </section>
 
-  <!-- ==================== MODAL DETALLE / ACCIONES DE MESA ==================== -->
-  <div class="modal-overlay" id="modalMesa" onclick="if(event.target===this)cerrarModalMesa()">
-    <div class="modal-box" id="modalMesaContent"></div>
-  </div>
+  <div class="modal-overlay" id="modalMesa" onclick="if(event.target===this)cerrarModal()"><div class="modal-box" id="modalMesaContent"></div></div>
 
   <script>
-    // ========================================================================
-    // PEGA AQUÍ LA MISMA URL /exec DE TU GOOGLE APPS SCRIPT
-    // ========================================================================
     const URL_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbyCYhTaI_Rrd6AITlWvbcLLOAi7IxHlkymRV-b0HtUdeuBSQ_LfFLDOS5S3WtDlkI0/exec';
+    let pin = sessionStorage.getItem('cys_pin') || '';
+    let db = { mesas: [], ordenesActivas: [], menuCompleto: [], ejecutivoCompleto: [], adicionesCompletas: [], bancos: {}, configOperativa: {}, contabilidadHoy: {} };
+    let filtroDia = 'TODOS_DIAS', sonidoOn = true, audioCtx = null, primeraCarga = false, conocidas = new Set(), abiertaModal = null;
 
-    let adminPin = sessionStorage.getItem('cys_admin_pin') || '';
-    let estadoGlobal = { mesas: [], ordenesActivas: [], menuCompleto: [], contabilidadHoy: {} };
-    let ordenesConocidas = new Set();
-    let alertasConocidas = new Set();
-    let primeraCargaCompleta = false;
-    let sonidoActivo = true;
-    let audioCtx = null;
-    let mesaAbiertaEnModal = null;
-    let pollTimer = null;
-
-    // Formato Moneda Colombiana Exacta ($45.000)
-    function fmtCOP(valor) {
-      return '$' + Math.round(Number(valor) || 0).toLocaleString('es-CO');
-    }
-
-    // Parseador seguro para 'dd/MM/yyyy HH:mm:ss'
-    function parseFechaAppsScript(str) {
-      if (!str) return null;
-      const partes = String(str).trim().split(' ');
-      if (partes.length < 2) return null;
-      const [d, m, y] = partes[0].split('/').map(Number);
-      const [hh, mm, ss] = partes[1].split(':').map(Number);
-      if (!y || !m || !d) return null;
-      return new Date(y, m - 1, d, hh || 0, mm || 0, ss || 0);
-    }
-
-    function calcularMinutosSegundos(fechaStr) {
-      const dt = parseFechaAppsScript(fechaStr);
-      if (!dt) return { texto: '00:00', segs: 0 };
-      const diff = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
-      const mins = Math.floor(diff / 60);
-      const secs = diff % 60;
-      return {
-        texto: `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`,
-        segs: diff
-      };
-    }
-
-    let toastTimeout;
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.innerText = msg;
-      t.classList.add('show');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => t.classList.remove('show'), 3600);
-    }
-
-    // ========================================================================
-    // SINTETIZADOR DE CAMPANA DE COCINA (Sin depender de MP3 externos)
-    // ========================================================================
-    function inicializarAudio() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    }
-
-    function sonarCampana(tipo = 'orden') {
-      if (!sonidoActivo) return;
+    const fmtCOP = v => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
+    function showToast(m) { const t = document.getElementById('toast'); t.innerText = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); }
+    function sonar() {
+      if (!sonidoOn) return;
       try {
-        inicializarAudio();
-        if (!audioCtx) return;
-        const notas = tipo === 'alerta' ? [740, 987.77, 1174.66] : [587.33, 880];
-        notas.forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.14);
-          gain.gain.setValueAtTime(0.22, audioCtx.currentTime + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.14 + 0.45);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(audioCtx.currentTime + idx * 0.14);
-          osc.stop(audioCtx.currentTime + idx * 0.14 + 0.46);
-        });
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(740, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.2, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.46);
       } catch (e) {}
     }
 
-    function toggleSonido() {
-      inicializarAudio();
-      sonidoActivo = !sonidoActivo;
-      document.getElementById('btnSoundToggle').innerText = sonidoActivo ? '🔔 Sonido: ON' : '🔕 Sonido: OFF';
-      if (sonidoActivo) sonarCampana('orden');
-    }
-
-    // ========================================================================
-    // AUTENTICACIÓN Y CONEXIÓN AL BACKEND
-    // ========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      // Autocompletar URL de index.html para los QRs
-      const urlBase = window.location.href.split('?')[0].replace(/admin\.html$/i, '') +
-                      (window.location.href.includes('admin.html') ? 'index.html' : '');
-      document.getElementById('inpBaseUrlQR').value = urlBase;
-
-      if (adminPin) {
-        document.getElementById('pinInput').value = adminPin;
-        autenticarAdmin();
-      }
-
-      // Actualizar cronómetros en vivo cada segundo sin golpear a Google
-      setInterval(actualizarCronometrosDOM, 1000);
+      const u = window.location.href.split('?')[0];
+      document.getElementById('baseQrUrl').value = u.endsWith('admin.html') ? u.replace('admin.html', 'index.html') : u + 'index.html';
+      if (pin) { document.getElementById('pinInput').value = pin; autenticar(); }
+      setInterval(actualizarTimers, 1000);
     });
 
-    async function apiAdmin(action, extra = {}) {
-      const r = await fetch(URL_APPS_SCRIPT, {
-        method: 'POST',
-        body: JSON.stringify({ action, pin: adminPin, ...extra })
-      });
+    async function api(action, extra = {}) {
+      const r = await fetch(URL_APPS_SCRIPT, { method: 'POST', body: JSON.stringify({ action, pin, ...extra }) });
       return await r.json();
     }
 
-    async function autenticarAdmin() {
-      const pinVal = document.getElementById('pinInput').value.trim();
-      if (!pinVal) return;
-      inicializarAudio();
-
-      const btn = document.getElementById('btnLogin');
-      btn.disabled = true;
-      btn.innerText = 'VERIFICANDO CREDENCIAL...';
-      document.getElementById('loginError').innerText = '';
-
-      try {
-        adminPin = pinVal;
-        const res = await apiAdmin('admin_dashboard');
-        if (res.estado === 'error_pin') {
-          adminPin = '';
-          sessionStorage.removeItem('cys_admin_pin');
-          document.getElementById('loginError').innerText = 'PIN incorrecto. Verifica en la pestaña CONFIG.';
-          return;
-        }
-        if (res.estado !== 'exito') throw new Error(res.mensaje);
-
-        sessionStorage.setItem('cys_admin_pin', adminPin);
-        document.getElementById('loginScreen').style.display = 'none';
-        procesarDatosDashboard(res);
-
-        if (pollTimer) clearInterval(pollTimer);
-        pollTimer = setInterval(sincronizarSilencioso, 6000);
-      } catch (err) {
-        document.getElementById('loginError').innerText = 'Error al conectar con Google Apps Script.';
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'INGRESAR AL SISTEMA';
-      }
+    async function autenticar() {
+      pin = document.getElementById('pinInput').value.trim();
+      const res = await api('admin_dashboard');
+      if (res.estado === 'error_pin') { document.getElementById('loginError').innerText = 'PIN incorrecto.'; return; }
+      sessionStorage.setItem('cys_pin', pin);
+      document.getElementById('loginScreen').style.display = 'none';
+      pintar(res);
+      setInterval(refrescarManual, 6000);
     }
 
-    function cerrarSesionAdmin() {
-      sessionStorage.removeItem('cys_admin_pin');
-      adminPin = '';
-      if (pollTimer) clearInterval(pollTimer);
-      location.reload();
+    async function refrescarManual() {
+      if (document.visibilityState !== 'visible' || !pin) return;
+      const res = await api('admin_dashboard');
+      if (res.estado === 'exito') pintar(res);
     }
 
-    async function sincronizarSilencioso() {
-      if (document.visibilityState !== 'visible' || !adminPin) return;
-      try {
-        const res = await apiAdmin('admin_dashboard');
-        if (res.estado === 'exito') procesarDatosDashboard(res);
-      } catch (e) {}
+    function pintar(res) {
+      db = res;
+      let hayNueva = false;
+      (db.ordenesActivas || []).forEach(o => { if (!conocidas.has(o.idOrden)) { conocidas.add(o.idOrden); if (primeraCarga && o.estado === 'EN_ESPERA') hayNueva = true; } });
+      if (hayNueva) sonar();
+      primeraCarga = true;
+      document.getElementById('syncLabel').innerText = 'En vivo · ' + new Date().toLocaleTimeString('es-CO', { hour12: false });
+      renderAlertas(); renderMapa(); renderFIFO(); renderEjecutivoAdmin(); renderCartaAdmin(); renderCaja();
+      if (abiertaModal) abrirMesa(abiertaModal);
     }
 
-    async function refrescarTodoManual() {
-      showToast('Sincronizando con Google Sheets...');
-      await sincronizarSilencioso();
+    function renderAlertas() {
+      const al = db.mesas.filter(m => m.alerta && m.alerta !== 'RECHAZADA_TEMPORAL');
+      document.getElementById('alertsBar').innerHTML = al.map(m => `<div style="background:rgba(56,189,248,0.14);border:1px solid var(--st-alerta);border-radius:12px;padding:11px 15px;display:flex;justify-content:space-between;align-items:center;"><div><strong>🚨 MESA ${m.numero} · ${m.alerta}</strong> — <span style="font-size:12px;">${m.detalleAlerta}</span></div><div style="display:flex;gap:8px;"><button class="btn-gold" onclick="abrirMesa('${m.numero}')">Gestionar</button><button class="btn-outline" onclick="api('admin_limpiar_alerta',{mesa:'${m.numero}'}).then(refrescarManual)">✓</button></div></div>`).join('');
     }
 
-    // ========================================================================
-    // PROCESAMIENTO CENTRAL Y DETECCIÓN DE NUEVAS ÓRDENES / ALERTAS
-    // ========================================================================
-    function procesarDatosDashboard(res) {
-      estadoGlobal = {
-        mesas: res.mesas || [],
-        ordenesActivas: res.ordenesActivas || [],
-        menuCompleto: res.menuCompleto || [],
-        contabilidadHoy: res.contabilidadHoy || {}
-      };
-
-      let nuevaOrdenDetectada = false;
-      let nuevaAlertaDetectada = false;
-
-      estadoGlobal.ordenesActivas.forEach(o => {
-        if (!ordenesConocidas.has(o.idOrden)) {
-          ordenesConocidas.add(o.idOrden);
-          if (primeraCargaCompleta && o.estado === 'EN_ESPERA') nuevaOrdenDetectada = true;
-        }
-      });
-
-      const alertasActualesSet = new Set();
-      estadoGlobal.mesas.forEach(m => {
-        if (m.alerta && m.alerta !== 'RECHAZADA_TEMPORAL') {
-          const key = `${m.numero}_${m.alerta}_${m.detalleAlerta}`;
-          alertasActualesSet.add(key);
-          if (!alertasConocidas.has(key) && primeraCargaCompleta) nuevaAlertaDetectada = true;
-        }
-      });
-      alertasConocidas = alertasActualesSet;
-
-      if (nuevaAlertaDetectada) sonarCampana('alerta');
-      else if (nuevaOrdenDetectada) sonarCampana('orden');
-      primeraCargaCompleta = true;
-
-      const ahora = new Date();
-      document.getElementById('lastSyncText').innerText =
-        `En vivo · ${ahora.toLocaleTimeString('es-CO', { hour12: false })}`;
-
-      renderAlertasCriticas();
-      renderMapaMesas();
-      renderFilaFIFO();
-      renderCartaAdmin();
-      renderContabilidad();
-
-      if (document.getElementById('tabMesasQR').classList.contains('active')) {
-        generarTarjetasQR();
-      }
-      if (mesaAbiertaEnModal) {
-        const sigue = estadoGlobal.mesas.find(m => m.numero === mesaAbiertaEnModal);
-        if (sigue) abrirDetalleMesa(mesaAbiertaEnModal);
-      }
+    function renderMapa() {
+      const zonas = {};
+      db.mesas.forEach(m => { (zonas[m.zona || 'SALÓN'] = zonas[m.zona || 'SALÓN'] || []).push(m); });
+      document.getElementById('mapaMesas').innerHTML = Object.keys(zonas).map(z => `
+        <div class="zone-title">${z}</div>
+        <div class="tables-grid">${zonas[z].map(m => {
+          const ords = db.ordenesActivas.filter(o => o.idSesion === m.idSesion);
+          const tot = ords.reduce((s, o) => s + o.totalCOP, 0);
+          return `<div class="table-tile st-${m.estado}" onclick="abrirMesa('${m.numero}')"><div style="display:flex;justify-content:space-between;"><strong>Mesa ${m.numero}</strong><small style="color:var(--gold-bright);">${m.estado}</small></div>${m.alerta && m.alerta !== 'RECHAZADA_TEMPORAL' ? `<div style="font-size:10px;color:#7DD3FC;margin:4px 0;">🔔 ${m.alerta}</div>` : ''}<div>${m.estado !== 'LIBRE' ? `<div style="font-family:'JetBrains Mono',monospace;color:var(--gold-bright);font-weight:700;">${fmtCOP(tot)}</div><small class="t-live" data-s="${m.horaApertura}" style="color:var(--silver-muted);">--:--</small>` : `<small style="color:var(--silver-muted);">Libre</small>`}</div></div>`;
+        }).join('')}</div>
+      `).join('');
     }
 
-    // ========================================================================
-    // RENDERIZADO: ALERTAS CRÍTICAS, MAPA DE MESAS Y FILA FIFO
-    // ========================================================================
-    function renderAlertasCriticas() {
-      const bar = document.getElementById('criticalAlertsBar');
-      const conAlerta = estadoGlobal.mesas.filter(m => m.alerta && m.alerta !== 'RECHAZADA_TEMPORAL');
-      if (conAlerta.length === 0) { bar.innerHTML = ''; return; }
+    function parseFecha(s) {
+      if (!s) return null;
+      const [f, h] = String(s).split(' '), [d, m, y] = (f || '').split('/').map(Number), [hh, mm, ss] = (h || '').split(':').map(Number);
+      return new Date(y, m - 1, d, hh || 0, mm || 0, ss || 0);
+    }
 
-      bar.innerHTML = conAlerta.map(m => {
-        const esLib = m.alerta === 'SOLICITA_LIBERACION';
-        const icono = esLib ? '🚨 APROBACIÓN REQUERIDA' : (m.alerta === 'PEDIR_CUENTA' ? '🧾 SOLICITA LA CUENTA' : '🙋‍♂️ LLAMADO A MESA');
-        return `
-          <div class="alert-strip ${esLib ? 'liberation' : ''}">
-            <div>
-              <strong style="color:var(--ivory); font-size:13.5px;">${icono} · MESA ${m.numero} (${m.zona})</strong>
-              <div style="font-size:12px; color:var(--silver); margin-top:2px;">${m.detalleAlerta || ''}</div>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button class="btn-gold" onclick="abrirDetalleMesa('${m.numero}')">Gestionar Mesa ${m.numero}</button>
-              ${!esLib ? `<button class="btn-outline" onclick="atenderAlertaSimple('${m.numero}')">✓ Ya atendido</button>` : ''}
-            </div>
+    function renderFIFO() {
+      const cola = db.ordenesActivas.filter(o => o.estado === 'EN_ESPERA' || o.estado === 'PREPARANDO').sort((a, b) => (parseFecha(a.fechaHora) || 0) - (parseFecha(b.fechaHora) || 0));
+      document.getElementById('fifoCount').innerText = cola.length + ' en cola';
+      document.getElementById('badgeCola').innerText = cola.length ? `(${cola.length})` : '';
+      document.getElementById('fifoList').innerHTML = cola.length ? cola.map((o, i) => `
+        <div class="fifo-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong>#${i+1} · MESA ${o.mesa} <small style="color:var(--silver-muted);">(${o.comensal})</small></strong><span class="t-live" data-s="${o.fechaHora}" style="color:#FF8FA3;font-family:'JetBrains Mono',monospace;font-size:12px;">00:00</span></div>
+          <div style="font-size:12.5px;white-space:pre-line;line-height:1.45;">${o.resumen}</div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            ${o.estado === 'EN_ESPERA' ? `<button class="btn-gold" style="flex:1;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'PREPARANDO'}).then(refrescarManual)">🔥 A Parrilla</button>` : `<button class="btn-success" style="flex:1;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'ENTREGADO'}).then(refrescarManual)">✓ Entregado</button>`}
+            <button class="btn-danger" onclick="anular('${o.idOrden}')">✕</button>
           </div>
-        `;
+        </div>
+      `).join('') : `<p style="color:var(--silver-muted);text-align:center;">Sin comandas pendientes.</p>`;
+    }
+
+    function actualizarTimers() {
+      document.querySelectorAll('.t-live').forEach(el => {
+        const dt = parseFecha(el.getAttribute('data-s')); if (!dt) return;
+        const s = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+        el.innerText = '⏱ ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      });
+    }
+
+    async function anular(idOrden) { const motivo = prompt('Motivo de anulación:'); if (!motivo) return; await api('admin_cambiar_estado_orden', { idOrden, nuevoEstado: 'ANULADO', motivo }); refrescarManual(); }
+
+    function renderEjecutivoAdmin() {
+      const cfg = db.configOperativa || {};
+      document.getElementById('cfgModo').value = cfg.modoJornada || 'AUTO';
+      document.getElementById('cfgPrecioEjec').value = cfg.precioEjecutivo || '18';
+      document.getElementById('cfgPropina').value = cfg.porcentajePropina ?? 10;
+
+      const dias = ['TODOS_DIAS', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO', 'TODOS'];
+      document.getElementById('filtroDiaEjec').innerHTML = dias.map(d => `<button class="nav-pill ${filtroDia===d?'active':''}" onclick="filtroDia='${d}';renderEjecutivoAdmin()">${d==='TODOS_DIAS'?'Ver Todos':d}</button>`).join('');
+
+      const lista = (db.ejecutivoCompleto || []).filter(e => filtroDia === 'TODOS_DIAS' || e.dia === filtroDia);
+      const bancoSegunPaso = p => p.includes('SOPA') ? (db.bancos?.sopas || []) : (p.includes('PRINCIPIO') ? (db.bancos?.principios || []) : (p.includes('CARNE') ? (db.bancos?.carnes || []) : (db.bancos?.sobremesas || [])));
+
+      document.getElementById('ejecutivoAdminGrid').innerHTML = lista.map(e => {
+        const opts = bancoSegunPaso(e.paso);
+        return `<div class="card-box" style="margin:0;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><small style="color:var(--gold-bright);font-weight:700;">${e.dia} · ${e.paso}</small><input type="checkbox" ${e.disponible?'checked':''} onchange="api('admin_toggle_item',{catalogo:'EJECUTIVO',idItem:'${e.id}',disponible:this.checked}).then(refrescarManual)" /></div>
+          <select class="input-dark" onchange="api('admin_cambiar_cupo_ejecutivo',{idCupo:'${e.id}',nuevaOpcion:this.value}).then(()=>{showToast('✓ Actualizado');refrescarManual();})">${[e.opcion, ...opts.filter(x=>x!==e.opcion)].map(o => `<option value="${o}" ${o===e.opcion?'selected':''}>${o}</option>`).join('')}</select>
+        </div>`;
       }).join('');
     }
 
-    function renderMapaMesas() {
-      const porZona = {};
-      estadoGlobal.mesas.forEach(m => {
-        const z = m.zona || 'SALÓN PRINCIPAL';
-        if (!porZona[z]) porZona[z] = [];
-        porZona[z].push(m);
-      });
-
-      const cont = document.getElementById('mapaMesasContainer');
-      if (estadoGlobal.mesas.length === 0) {
-        cont.innerHTML = `<p style="color:var(--silver-muted);">No hay mesas creadas. Ve a "Mesas & Códigos QR" para crearlas.</p>`;
-        return;
-      }
-
-      const nombresEstado = {
-        LIBRE: 'Sin Petición',
-        EN_ESPERA: 'En Espera',
-        ADICION_ESPERA: 'Adición Nueva',
-        PREPARANDO: 'En Parrilla',
-        ENTREGADO: 'Entregado'
-      };
-
-      cont.innerHTML = Object.keys(porZona).map(zona => `
-        <div class="zone-title">${zona}</div>
-        <div class="tables-grid">
-          ${porZona[zona].map(m => {
-            const ords = estadoGlobal.ordenesActivas.filter(o => o.idSesion && o.idSesion === m.idSesion);
-            const totalMesa = ords.reduce((s, o) => s + o.totalCOP, 0);
-            const est = m.estado || 'LIBRE';
-            const tieneAlerta = m.alerta && m.alerta !== 'RECHAZADA_TEMPORAL';
-
-            let textoAlerta = '';
-            if (m.alerta === 'SOLICITA_LIBERACION') textoAlerta = '🚨 Pide Nueva Cuenta';
-            else if (m.alerta === 'PEDIR_CUENTA') textoAlerta = '🧾 Pide la Cuenta';
-            else if (m.alerta === 'LLAMAR_MESERO') textoAlerta = '🙋‍♂️ Llama Mesero';
-
-            return `
-              <div class="table-tile st-${est}" onclick="abrirDetalleMesa('${m.numero}')">
-                <div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                    <span class="table-num">Mesa ${m.numero}</span>
-                    <span class="table-status-tag tag-${est}">${nombresEstado[est] || est}</span>
-                  </div>
-                  ${tieneAlerta ? `<div class="table-alert-badge">${textoAlerta}</div>` : ''}
-                </div>
-
-                <div>
-                  ${est !== 'LIBRE' ? `
-                    <div class="table-total">${fmtCOP(totalMesa)}</div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-                      <span style="font-size:11px; color:var(--silver-muted);">${ords.length} comanda(s)</span>
-                      <span class="table-timer js-live-timer" data-start="${m.horaApertura}">--:--</span>
-                    </div>
-                  ` : `<span style="font-size:11.5px; color:var(--silver-muted);">Disponible</span>`}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `).join('');
-
-      actualizarCronometrosDOM();
+    async function guardarConfigRapida() {
+      await api('admin_actualizar_config', { cambios: { MODO_JORNADA: document.getElementById('cfgModo').value, PRECIO_EJECUTIVO: document.getElementById('cfgPrecioEjec').value, PORCENTAJE_PROPINA: document.getElementById('cfgPropina').value } });
+      showToast('✓ Parámetros guardados en CONFIG'); refrescarManual();
     }
 
-    function renderFilaFIFO() {
-      const pendientes = estadoGlobal.ordenesActivas
-        .filter(o => o.estado === 'EN_ESPERA' || o.estado === 'PREPARANDO')
-        .sort((a, b) => {
-          const da = parseFechaAppsScript(a.fechaHora) || new Date(0);
-          const db = parseFechaAppsScript(b.fechaHora) || new Date(0);
-          return da - db; // Más antiguo primero (FIFO estricto)
-        });
-
-      document.getElementById('fifoCounter').innerText = `${pendientes.length} en cola`;
-      document.getElementById('badgePendientes').innerText = pendientes.length > 0 ? `(${pendientes.length})` : '';
-
-      const cont = document.getElementById('fifoQueueContainer');
-      if (pendientes.length === 0) {
-        cont.innerHTML = `
-          <div style="text-align:center; padding:34px 12px; color:var(--silver-muted); font-size:13px;">
-            ✓ Parrilla al día.<br>No hay comandas pendientes por despachar.
-          </div>
-        `;
-        return;
-      }
-
-      cont.innerHTML = pendientes.map((ord, idx) => `
-        <div class="fifo-card ${ord.estado === 'PREPARANDO' ? 'prep' : ''}">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <div>
-              <span style="font-size:11px; color:var(--gold-bright); font-weight:800;">#${idx + 1} EN FILA</span>
-              <strong style="font-size:15px; margin-left:6px;">MESA ${ord.mesa}</strong>
-              <span style="font-size:11.5px; color:var(--silver-muted);">· ${ord.comensal}</span>
-            </div>
-            <span class="fifo-timer-pill js-live-timer" data-start="${ord.fechaHora}">00:00</span>
-          </div>
-
-          <div style="font-size:13px; color:var(--ivory); white-space:pre-line; line-height:1.5; margin-bottom:10px;">${ord.resumen}</div>
-          ${ord.notas ? `<div style="font-size:11.5px; color:#FDE047; background:rgba(253,224,71,0.1); padding:6px 9px; border-radius:7px; margin-bottom:10px;">📝 Nota: ${ord.notas}</div>` : ''}
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${ord.estado === 'EN_ESPERA'
-              ? `<button class="btn-gold" style="flex:1;" onclick="cambiarEstadoOrden('${ord.idOrden}', 'PREPARANDO')">🔥 Pasar a Parrilla</button>`
-              : `<button class="btn-success" style="flex:1;" onclick="cambiarEstadoOrden('${ord.idOrden}', 'ENTREGADO')">✓ Marcar Entregado</button>`
-            }
-            <button class="btn-danger" onclick="anularOrdenConMotivo('${ord.idOrden}')">✕</button>
-          </div>
-        </div>
-      `).join('');
-
-      actualizarCronometrosDOM();
+    function renderCartaAdmin() {
+      document.getElementById('menuAdminGrid').innerHTML = (db.menuCompleto || []).map(p => `<div class="card-box" style="margin:0;display:flex;justify-content:space-between;align-items:center;"><div><small style="color:var(--gold);">${p.tipo}</small><div style="font-weight:700;">${p.nombre}</div><small style="color:var(--silver-muted);">Carta: ${p.precioCarta} · ${fmtCOP(p.precioCOP)}</small></div><input type="checkbox" ${p.disponible?'checked':''} onchange="api('admin_toggle_item',{catalogo:'MENU',idItem:'${p.id}',disponible:this.checked}).then(refrescarManual)" /></div>`).join('');
+      document.getElementById('adicionesAdminGrid').innerHTML = (db.adicionesCompletas || []).map(a => `<div class="card-box" style="margin:0;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:700;">${a.nombre}</div><small style="color:var(--silver-muted);">+${a.precioCarta} · ${a.sugerirEn}</small></div><input type="checkbox" ${a.disponible?'checked':''} onchange="api('admin_toggle_item',{catalogo:'ADICIONES',idItem:'${a.id}',disponible:this.checked}).then(refrescarManual)" /></div>`).join('');
     }
 
-    function actualizarCronometrosDOM() {
-      document.querySelectorAll('.js-live-timer').forEach(el => {
-        const inicio = el.getAttribute('data-start');
-        if (!inicio) return;
-        const info = calcularMinutosSegundos(inicio);
-        el.innerText = '⏱ ' + info.texto;
-      });
-    }
+    async function limpiarCache() { await fetch(URL_APPS_SCRIPT, { method: 'POST', body: JSON.stringify({ action: 'clear_cache' }) }); refrescarManual(); showToast('⚡ Caché refrescada'); }
 
-    // ========================================================================
-    // ACCIONES DE COCINA Y GESTIÓN PROFUNDA DE MESA (ANTI-ERRORES)
-    // ========================================================================
-    async function cambiarEstadoOrden(idOrden, nuevoEstado) {
-      showToast('Actualizando comanda...');
-      try {
-        const res = await apiAdmin('admin_cambiar_estado_orden', { idOrden, nuevoEstado });
-        if (res.estado === 'exito') await sincronizarSilencioso();
-        else showToast(res.mensaje || 'Error al actualizar');
-      } catch (e) { showToast('Fallo de conexión.'); }
-    }
-
-    async function anularOrdenConMotivo(idOrden) {
-      const motivo = prompt('Indica el motivo de anulación para auditoría en Google Sheets:');
-      if (!motivo) return;
-      try {
-        const res = await apiAdmin('admin_cambiar_estado_orden', { idOrden, nuevoEstado: 'ANULADO', motivo });
-        if (res.estado === 'exito') {
-          showToast('Orden anulada y registrada.');
-          await sincronizarSilencioso();
-        }
-      } catch (e) { showToast('Error al anular.'); }
-    }
-
-    async function atenderAlertaSimple(numMesa) {
-      await apiAdmin('admin_limpiar_alerta', { mesa: numMesa });
-      await sincronizarSilencioso();
-    }
-
-    function abrirDetalleMesa(numMesa) {
-      mesaAbiertaEnModal = String(numMesa);
-      const mesa = estadoGlobal.mesas.find(m => m.numero === mesaAbiertaEnModal);
-      if (!mesa) return;
-
-      const ords = estadoGlobal.ordenesActivas.filter(o => o.idSesion && o.idSesion === mesa.idSesion);
-      const subtotalCOP = ords.reduce((s, o) => s + o.totalCOP, 0);
-      const propinaSugerida = Math.round(subtotalCOP * 0.1);
-      const mesasLibres = estadoGlobal.mesas.filter(m => m.estado === 'LIBRE' && m.numero !== mesa.numero);
-
-      // Bloque especial si nuevos comensales solicitaron liberar la mesa desde el QR
-      const bloqueAprobacionHTML = mesa.alerta === 'SOLICITA_LIBERACION' ? `
-        <div style="background:rgba(230,57,70,0.16); border:1px solid var(--st-espera); border-radius:14px; padding:15px; margin-bottom:16px;">
-          <strong style="color:#FF8FA3; font-size:13.5px;">🚨 SOLICITUD DE NUEVO CLIENTE EN MESA ${mesa.numero}</strong>
-          <p style="font-size:12.5px; color:var(--ivory); margin:6px 0 12px; line-height:1.45;">
-            Alguien escaneó el QR e indicó ser un <b>nuevo grupo de clientes</b>. La cuenta actual acumula <b>${fmtCOP(subtotalCOP)}</b>.<br>
-            ¿Confirmas que el grupo anterior ya pagó para cerrar esa cuenta y habilitar la mesa?
-          </p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn-success" onclick="resolverSolicitudLiberacion('${mesa.numero}', 'APROBAR', ${propinaSugerida})">
-              ✓ Aprobar: Cerrar anterior y Liberar
-            </button>
-            <button class="btn-danger" onclick="resolverSolicitudLiberacion('${mesa.numero}', 'RECHAZAR', 0)">
-              ✕ Rechazar: Mantener cuenta actual
-            </button>
-          </div>
-        </div>
-      ` : '';
-
-      const alertaServicioHTML = (mesa.alerta && mesa.alerta !== 'SOLICITA_LIBERACION' && mesa.alerta !== 'RECHAZADA_TEMPORAL') ? `
-        <div style="background:rgba(56,189,248,0.14); border:1px solid var(--st-alerta); border-radius:12px; padding:12px 14px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
-          <div style="font-size:12.5px;"><strong>${mesa.alerta}:</strong> ${mesa.detalleAlerta}</div>
-          <button class="btn-outline" onclick="atenderAlertaSimple('${mesa.numero}')">Limpiar aviso</button>
-        </div>
-      ` : '';
-
-      const listaOrdenesHTML = ords.length === 0
-        ? `<p style="color:var(--silver-muted); font-size:13px;">Esta mesa se encuentra libre sin órdenes activas.</p>`
-        : ords.map(o => `
-            <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <strong style="font-size:13px; color:var(--gold-bright);">👤 ${o.comensal} · <small style="color:var(--silver-muted);">${o.estado}</small></strong>
-                <strong style="font-family:'JetBrains Mono',monospace; font-size:13.5px;">${fmtCOP(o.totalCOP)}</strong>
-              </div>
-              <div style="font-size:12.5px; white-space:pre-line; color:var(--ivory); line-height:1.45;">${o.resumen}</div>
-              <div style="display:flex; gap:8px; margin-top:10px;">
-                ${o.estado === 'EN_ESPERA' ? `<button class="btn-gold" style="padding:6px 11px; font-size:11px;" onclick="cambiarEstadoOrden('${o.idOrden}','PREPARANDO')">🔥 A Parrilla</button>` : ''}
-                ${o.estado !== 'ENTREGADO' ? `<button class="btn-success" style="padding:6px 11px; font-size:11px;" onclick="cambiarEstadoOrden('${o.idOrden}','ENTREGADO')">✓ Entregado</button>` : ''}
-                <button class="btn-danger" style="padding:6px 11px; font-size:11px;" onclick="anularOrdenConMotivo('${o.idOrden}')">Anular</button>
-              </div>
-            </div>
-          `).join('');
-
-      const cierreCajaHTML = mesa.estado !== 'LIBRE' ? `
-        <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">
-          <h4 style="margin:0 0 12px; color:var(--gold-bright); font-size:14px;">Facturar, Contabilizar y Liberar Mesa ${mesa.numero}</h4>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
-            <div>
-              <label style="font-size:11px; color:var(--silver);">MEDIO DE PAGO RECIBIDO</label>
-              <select id="selPagoCierre" class="input-dark">
-                <option value="DATÁFONO">💳 Datáfono (Tarjeta)</option>
-                <option value="NEQUI_TRANSFERENCIA">📲 Nequi / Transferencia</option>
-                <option value="EFECTIVO">💵 Efectivo</option>
-              </select>
-            </div>
-            <div>
-              <label style="font-size:11px; color:var(--silver);">PROPINA / SERVICIO (COP)</label>
-              <input type="number" id="inpPropinaCierre" class="input-dark" value="${propinaSugerida}" step="1000" />
-            </div>
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--onyx); padding:12px 14px; border-radius:11px; margin-bottom:14px;">
-            <span style="font-size:13px; color:var(--silver);">Consumo Neto: <strong>${fmtCOP(subtotalCOP)}</strong></span>
-            <span style="font-size:14px; color:var(--gold-bright); font-weight:800;">listo para cierre</span>
-          </div>
-
-          <button class="btn-gold" style="width:100%; padding:13px; font-size:13.5px;" onclick="ejecutarCierreYLiberacion('${mesa.numero}')">
-            ✅ CONFIRMAR PAGO Y DEJAR MESA LIBRE
-          </button>
-
-          ${mesasLibres.length > 0 ? `
-            <div style="display:flex; gap:8px; align-items:center; margin-top:14px;">
-              <select id="selMesaTraslado" class="input-dark" style="flex:1;">
-                ${mesasLibres.map(ml => `<option value="${ml.numero}">Trasladar cuenta a Mesa ${ml.numero} (${ml.zona})</option>`).join('')}
-              </select>
-              <button class="btn-outline" onclick="trasladarMesaActiva('${mesa.numero}')">⇄ Trasladar</button>
-            </div>
-          ` : ''}
-        </div>
-      ` : `
-        <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:12px; color:var(--silver-muted);">Zona: ${mesa.zona} · Orden #${mesa.ordenVisual}</span>
-          <button class="btn-danger" onclick="eliminarMesaLibre('${mesa.numero}')">Eliminar Mesa</button>
-        </div>
-      `;
+    function abrirMesa(num) {
+      abiertaModal = String(num); const m = db.mesas.find(x => x.numero === abiertaModal); if (!m) return;
+      const ords = db.ordenesActivas.filter(o => o.idSesion === m.idSesion);
+      const tot = ords.reduce((s, o) => s + o.totalCOP, 0);
+      const propSug = Math.round(tot * ((db.configOperativa?.porcentajePropina ?? 10) / 100));
+      const medios = db.configOperativa?.mediosPago || ['Datáfono', 'Nequi / Transferencia', 'Efectivo'];
 
       document.getElementById('modalMesaContent').innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-          <h3 style="margin:0; font-family:'Cormorant Garamond',serif; font-size:26px;">Mesa ${mesa.numero} · ${mesa.zona}</h3>
-          <button class="btn-outline" onclick="cerrarModalMesa()">✕ Cerrar</button>
-        </div>
-        ${bloqueAprobacionHTML}
-        ${alertaServicioHTML}
-        ${listaOrdenesHTML}
-        ${cierreCajaHTML}
+        <div style="display:flex;justify-content:space-between;align-items:center;"><h3>Mesa ${m.numero} · ${m.zona}</h3><button class="btn-outline" onclick="cerrarModal()">✕</button></div>
+        ${m.alerta === 'SOLICITA_LIBERACION' ? `<div style="background:rgba(230,57,70,0.18);border:1px solid var(--st-espera);border-radius:12px;padding:12px;margin-bottom:12px;"><strong>🚨 Solicitud de apertura de nuevos clientes</strong><div style="display:flex;gap:8px;margin-top:8px;"><button class="btn-success" onclick="api('admin_resolver_liberacion',{mesa:'${m.numero}',decision:'APROBAR',metodoPago:document.getElementById('mpC').value,propinaCOP:document.getElementById('prC').value}).then(()=>{cerrarModal();refrescarManual();})">Aprobar y Liberar</button><button class="btn-danger" onclick="api('admin_resolver_liberacion',{mesa:'${m.numero}',decision:'RECHAZAR'}).then(()=>{cerrarModal();refrescarManual();})">Rechazar</button></div></div>` : ''}
+        ${ords.map(o => `<div style="background:var(--surface-2);border-radius:10px;padding:10px;margin-bottom:8px;"><strong>👤 ${o.comensal} (${o.estado}) · ${fmtCOP(o.totalCOP)}</strong><div style="white-space:pre-line;font-size:12.5px;margin-top:4px;">${o.resumen}</div></div>`).join('') || '<p style="color:var(--silver-muted);">Mesa libre.</p>'}
+        ${m.estado !== 'LIBRE' ? `<div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;"><select id="mpC" class="input-dark">${medios.map(x=>`<option>${x}</option>`).join('')}</select><input type="number" id="prC" class="input-dark" value="${propSug}" /><button class="btn-gold" style="grid-column:span 2;padding:12px;" onclick="api('admin_liberar_mesa',{mesa:'${m.numero}',metodoPago:document.getElementById('mpC').value,propinaCOP:document.getElementById('prC').value}).then(()=>{cerrarModal();showToast('✓ Mesa libre');refrescarManual();})">✅ COBRAR Y LIBERAR MESA</button></div>` : ''}
       `;
       document.getElementById('modalMesa').classList.add('open');
     }
+    function cerrarModal() { abiertaModal = null; document.getElementById('modalMesa').classList.remove('open'); }
 
-    function cerrarModalMesa() {
-      mesaAbiertaEnModal = null;
-      document.getElementById('modalMesa').classList.remove('open');
+    async function guardarMesa() {
+      await api('admin_guardar_mesa', { numero: document.getElementById('mNum').value.trim(), zona: document.getElementById('mZona').value.trim(), ordenVisual: Number(document.getElementById('mOrd').value || 1) });
+      document.getElementById('mNum').value = ''; refrescarManual(); renderQRs();
     }
 
-    async function ejecutarCierreYLiberacion(numMesa) {
-      const metodoPago = document.getElementById('selPagoCierre').value;
-      const propinaCOP = Number(document.getElementById('inpPropinaCierre').value || 0);
-      showToast('Registrando pago y liberando Mesa ' + numMesa + '...');
-      try {
-        const res = await apiAdmin('admin_liberar_mesa', { mesa: numMesa, metodoPago, propinaCOP });
-        if (res.estado === 'exito') {
-          cerrarModalMesa();
-          showToast('✓ Mesa ' + numMesa + ' contabilizada y libre para nuevos clientes.');
-          await sincronizarSilencioso();
-        } else showToast(res.mensaje);
-      } catch (e) { showToast('Error de red al cerrar mesa.'); }
-    }
-
-    async function resolverSolicitudLiberacion(numMesa, decision, propinaDefecto) {
-      const metodoPago = document.getElementById('selPagoCierre') ? document.getElementById('selPagoCierre').value : 'EFECTIVO';
-      const propinaCOP = document.getElementById('inpPropinaCierre') ? Number(document.getElementById('inpPropinaCierre').value || 0) : propinaDefecto;
-      try {
-        const res = await apiAdmin('admin_resolver_liberacion', {
-          mesa: numMesa,
-          decision: decision,
-          metodoPago: metodoPago,
-          propinaCOP: propinaCOP
-        });
-        if (res.estado === 'exito') {
-          cerrarModalMesa();
-          showToast(decision === 'APROBAR' ? '✓ Mesa liberada para los nuevos clientes.' : 'Solicitud rechazada. Cuenta protegida.');
-          await sincronizarSilencioso();
-        }
-      } catch (e) { showToast('Error al procesar decisión.'); }
-    }
-
-    async function trasladarMesaActiva(origen) {
-      const destino = document.getElementById('selMesaTraslado').value;
-      if (!destino) return;
-      try {
-        const res = await apiAdmin('admin_trasladar_mesa', { mesaOrigen: origen, mesaDestino: destino });
-        if (res.estado === 'exito') {
-          cerrarModalMesa();
-          showToast(`✓ Cuenta trasladada de Mesa ${origen} a Mesa ${destino}`);
-          await sincronizarSilencioso();
-        } else showToast(res.mensaje);
-      } catch (e) { showToast('Error al trasladar.'); }
-    }
-
-    // ========================================================================
-    // TAB 2: INTERRUPTOR DE CARTA / AGOTADOS
-    // ========================================================================
-    function renderCartaAdmin() {
-      const filtro = (document.getElementById('buscarPlatoAdmin').value || '').toLowerCase();
-      const lista = estadoGlobal.menuCompleto.filter(p =>
-        !filtro || p.nombre.toLowerCase().includes(filtro) || p.tipo.toLowerCase().includes(filtro)
-      );
-
-      document.getElementById('menuAdminGrid').innerHTML = lista.map(p => `
-        <div class="dish-admin-row" style="opacity:${p.disponible ? '1' : '0.55'};">
-          <div>
-            <div style="font-size:10.5px; color:var(--gold); font-weight:700; text-transform:uppercase;">${p.tipo}</div>
-            <div style="font-size:14px; font-weight:700; margin:2px 0;">${p.nombre}</div>
-            <div style="font-size:12px; color:var(--silver-muted); font-family:'JetBrains Mono',monospace;">
-              Carta: ${p.precioCarta} · Real: ${fmtCOP(p.precioCOP)}
-            </div>
-          </div>
-          <label class="switch" title="${p.disponible ? 'Disponible' : 'Agotado'}">
-            <input type="checkbox" ${p.disponible ? 'checked' : ''} onchange="toggleDisponibilidadPlato('${p.id}', this.checked)" />
-            <span class="slider"></span>
-          </label>
-        </div>
-      `).join('');
-    }
-
-    async function toggleDisponibilidadPlato(idPlato, disponible) {
-      try {
-        const res = await apiAdmin('admin_toggle_plato', { idPlato, disponible });
-        if (res.estado === 'exito') {
-          showToast(disponible ? '✓ Plato habilitado en la carta' : '⏸ Plato marcado como AGOTADO');
-          await sincronizarSilencioso();
-        }
-      } catch (e) { showToast('Error al cambiar disponibilidad.'); }
-    }
-
-    async function limpiarCacheSheets() {
-      await fetch(URL_APPS_SCRIPT, { method: 'POST', body: JSON.stringify({ action: 'clear_cache' }) });
-      await sincronizarSilencioso();
-      showToast('⚡ Caché actualizada con los últimos datos de Google Sheets');
-    }
-
-    // ========================================================================
-    // TAB 3: ORGANIZADOR DE MESAS Y GENERADOR DE TARJETAS QR
-    // ========================================================================
-    async function guardarConfigMesa(eliminar = false) {
-      const numero = document.getElementById('inpMesaNum').value.trim();
-      const zona = document.getElementById('inpMesaZona').value.trim().toUpperCase() || 'SALÓN PRINCIPAL';
-      const ordenVisual = Number(document.getElementById('inpMesaOrden').value || 1);
-      if (!numero) return showToast('Ingresa el número o código de la mesa.');
-
-      const res = await apiAdmin('admin_guardar_mesa', { numero, zona, ordenVisual, eliminar });
-      if (res.estado === 'exito') {
-        document.getElementById('inpMesaNum').value = '';
-        showToast('✓ Configuración de mesas actualizada');
-        await sincronizarSilencioso();
-        generarTarjetasQR();
-      } else {
-        showToast(res.mensaje || 'No fue posible guardar.');
-      }
-    }
-
-    async function eliminarMesaLibre(numero) {
-      if (!confirm(`¿Eliminar la Mesa ${numero} del salón?`)) return;
-      const res = await apiAdmin('admin_guardar_mesa', { numero, eliminar: true });
-      if (res.estado === 'exito') {
-        cerrarModalMesa();
-        showToast(`Mesa ${numero} eliminada.`);
-        await sincronizarSilencioso();
-      } else showToast(res.mensaje);
-    }
-
-    function generarTarjetasQR() {
-      const base = document.getElementById('inpBaseUrlQR').value.trim();
-      const cont = document.getElementById('qrCardsContainer');
-      cont.innerHTML = '';
-
-      estadoGlobal.mesas.forEach(m => {
-        const sep = base.includes('?') ? '&' : '?';
-        const linkFinal = `${base}${sep}mesa=${encodeURIComponent(m.numero)}`;
-        const card = document.createElement('div');
-        card.className = 'qr-tent-card';
-        const qrId = `qr_dom_${m.numero.replace(/[^a-zA-Z0-9]/g, '_')}`;
-
-        card.innerHTML = `
-          <div style="font-family:'Cormorant Garamond',serif; font-size:18px; font-weight:700; color:var(--gold-bright); letter-spacing:1.5px;">CARNES Y SALSAS</div>
-          <div style="font-size:9px; letter-spacing:2px; color:var(--silver-muted); margin-top:2px;">CARTA DIGITAL DE AUTOR</div>
-          <div class="qr-box-white" id="${qrId}"></div>
-          <div style="font-size:20px; font-weight:800; color:var(--ivory); letter-spacing:1px;">MESA ${m.numero}</div>
-          <div style="font-size:10px; color:var(--gold); margin-top:3px;">${m.zona} · ESCANEA PARA ORDENAR</div>
-        `;
-        cont.appendChild(card);
-
-        if (typeof QRCode !== 'undefined') {
-          new QRCode(document.getElementById(qrId), {
-            text: linkFinal,
-            width: 138,
-            height: 138,
-            colorDark: '#0B0B0C',
-            colorLight: '#FFFFFF',
-            correctLevel: QRCode.CorrectLevel.M
-          });
-        }
+    function renderQRs() {
+      const base = document.getElementById('baseQrUrl').value.trim(), g = document.getElementById('qrGrid'); g.innerHTML = '';
+      db.mesas.forEach(m => {
+        const card = document.createElement('div'); card.className = 'qr-tent-card';
+        const id = 'q_' + m.numero.replace(/[^a-zA-Z0-9]/g, '_');
+        card.innerHTML = `<div style="font-family:'Cormorant Garamond',serif;color:var(--gold-bright);font-weight:700;">CARNES & SALSAS</div><div class="qr-box-white" id="${id}"></div><strong style="font-size:18px;">MESA ${m.numero}</strong><small style="color:var(--gold);">${m.zona}</small>`;
+        g.appendChild(card);
+        if (typeof QRCode !== 'undefined') new QRCode(document.getElementById(id), { text: `${base}${base.includes('?')?'&':'?'}mesa=${encodeURIComponent(m.numero)}`, width: 132, height: 132 });
       });
     }
 
-    // ========================================================================
-    // TAB 4: CONTABILIDAD EN TIEMPO REAL
-    // ========================================================================
-    function renderContabilidad() {
-      const c = estadoGlobal.contabilidadHoy || {};
-      const ventasCerradas = c.ventasCOP || 0;
-      const propinas = c.propinasCOP || 0;
-      const pagadas = c.ordenesPagadas || 0;
-      const ticketProm = pagadas > 0 ? Math.round(ventasCerradas / pagadas) : 0;
-      const enSalonPorCobrar = estadoGlobal.ordenesActivas.reduce((s, o) => s + o.totalCOP, 0);
-
-      document.getElementById('kpiContableGrid').innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-label">Ventas Facturadas Hoy</div>
-          <div class="kpi-value">${fmtCOP(ventasCerradas)}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Consumo Activo en Salón</div>
-          <div class="kpi-value" style="color:#64DFDF;">${fmtCOP(enSalonPorCobrar)}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Propinas / Servicio Hoy</div>
-          <div class="kpi-value" style="color:var(--ivory);">${fmtCOP(propinas)}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Ticket Promedio (${pagadas} órdenes)</div>
-          <div class="kpi-value" style="color:var(--silver);">${fmtCOP(ticketProm)}</div>
-        </div>
+    function renderCaja() {
+      const c = db.contabilidadHoy || {}, act = db.ordenesActivas.reduce((s, o) => s + o.totalCOP, 0);
+      document.getElementById('kpiCaja').innerHTML = `
+        <div class="card-box"><small style="color:var(--silver-muted);">VENTAS HOY</small><div style="font-size:24px;color:var(--gold-bright);font-family:'JetBrains Mono',monospace;">${fmtCOP(c.ventasCOP)}</div></div>
+        <div class="card-box"><small style="color:var(--silver-muted);">EN SALÓN</small><div style="font-size:24px;color:#64DFDF;font-family:'JetBrains Mono',monospace;">${fmtCOP(act)}</div></div>
+        <div class="card-box"><small style="color:var(--silver-muted);">PROPINAS</small><div style="font-size:24px;font-family:'JetBrains Mono',monospace;">${fmtCOP(c.propinasCOP)}</div></div>
       `;
-
-      const metodos = c.porMetodo || {};
-      const keysM = Object.keys(metodos);
-      document.getElementById('desgloseMetodosPago').innerHTML = keysM.length === 0
-        ? `<p style="font-size:12.5px; color:var(--silver-muted);">Aún no se han cerrado cuentas pagadas hoy.</p>`
-        : keysM.map(k => {
-            const pct = ventasCerradas > 0 ? Math.round((metodos[k] / ventasCerradas) * 100) : 0;
-            return `
-              <div style="margin-bottom:12px;">
-                <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
-                  <span>${k}</span>
-                  <strong style="font-family:'JetBrains Mono',monospace; color:var(--gold-bright);">${fmtCOP(metodos[k])} (${pct}%)</strong>
-                </div>
-                <div style="height:7px; background:var(--surface-2); border-radius:99px; overflow:hidden;">
-                  <div style="height:100%; width:${pct}%; background:linear-gradient(90deg, var(--gold), var(--gold-bright));"></div>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-      const ranking = Object.entries(c.rankingPlatos || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
-      document.getElementById('rankingPlatosHoy').innerHTML = ranking.length === 0
-        ? `<p style="font-size:12.5px; color:var(--silver-muted);">Sin platos registrados en la jornada de hoy.</p>`
-        : ranking.map(([nom, cant], i) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
-              <span><strong style="color:var(--gold-bright); margin-right:8px;">#${i + 1}</strong> ${nom}</span>
-              <span style="font-family:'JetBrains Mono',monospace; background:var(--surface-2); padding:3px 9px; border-radius:99px; font-size:12px;">${cant} uds</span>
-            </div>
-          `).join('');
+      document.getElementById('cajaMetodos').innerHTML = Object.entries(c.porMetodo || {}).map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;"><span>${k}</span><strong>${fmtCOP(v)}</strong></div>`).join('') || 'Sin cierres aún.';
+      document.getElementById('cajaRanking').innerHTML = Object.entries(c.rankingPlatos || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;"><span>${k}</span><strong>${v} uds</strong></div>`).join('') || 'Sin registros hoy.';
     }
 
-    function cambiarPestana(nombre) {
-      ['Salon', 'Carta', 'MesasQR', 'Contabilidad'].forEach(t => {
-        document.getElementById('tab' + t).classList.toggle('active', t === nombre);
-        document.getElementById('pill_' + t).classList.toggle('active', t === nombre);
-      });
-      if (nombre === 'MesasQR') generarTarjetasQR();
-    }
-
-    // Detector de actualización en GitHub Pages
-    const verLocal = document.querySelector('meta[name="app-version"]').content;
-    setInterval(async () => {
-      try {
-        const r = await fetch(window.location.href.split('?')[0] + '?t=' + Date.now(), { cache: 'no-store' });
-        if (!r.ok) return;
-        const txt = await r.text();
-        const m = txt.match(/<meta name="app-version"\s+content="([^"]+)"/);
-        if (m && m[1] && m[1] !== verLocal) document.getElementById('updateBanner').style.display = 'block';
-      } catch (e) {}
-    }, 10 * 60 * 1000);
+    function cambiarTab(t) { ['Salon', 'Ejecutivo', 'Carta', 'MesasQR', 'Caja'].forEach(k => { document.getElementById('tab' + k).classList.toggle('active', k === t); document.getElementById('pill_' + k).classList.toggle('active', k === t); }); if (t === 'MesasQR') renderQRs(); }
   </script>
 </body>
 </html>
