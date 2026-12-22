@@ -3,23 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="3.2.0" />
-  <title>Carnes & Salsas — Panel Admin V3.2</title>
+  <meta name="app-version" content="3.4.0" />
+  <title>Carnes & Salsas — Panel Admin V3.4</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --onyx:#0B0B0C; --surface:#141517; --surface-2:#1C1E22; --gold:#C69B3C; --gold-bright:#E5C158;
-      --silver:#C5C8CC; --silver-muted:#8E9399; --border:rgba(197,200,204,0.15); --ivory:#F4EADE;
-      --st-libre:#525760; --st-espera:#E63946; --st-adicion:#F77F00; --st-preparando:#D4AF37; --st-entregado:#2A9D8F; --st-alerta:#38BDF8;
+      --onyx:#0B0B0C; --surface:#151414; --surface-2:#1F1B18; --gold:#D4A843; --gold-bright:#F2D06B;
+      --silver:#C8CCD0; --silver-muted:#9A9A9A; --border:rgba(212,168,67,0.22); --ivory:#F6EFE4;
+      --st-libre:#484C54; --st-espera:#EF4444; --st-adicion:#F97316; --st-preparando:#EAB308; --st-entregado:#10B981; --st-alerta:#38BDF8;
     }
     * { box-sizing: border-box; }
-    body { margin:0; background:var(--onyx); color:var(--ivory); font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh; }
-    #loginScreen { position:fixed; inset:0; z-index:2000; background:radial-gradient(circle at 50% 25%, rgba(198,155,60,0.14), var(--onyx) 65%); display:flex; align-items:center; justify-content:center; padding:20px; }
-    .login-card { width:100%; max-width:390px; background:var(--surface); border:1px solid rgba(229,193,88,0.45); border-radius:20px; padding:34px 28px; text-align:center; }
-    .brand-serif { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:700; letter-spacing:2px; background:linear-gradient(135deg,#F4EADE,#E5C158,#C5C8CC); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    body {
+      margin:0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(212,168,67,0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(153,27,27,0.16), transparent 42%),
+        linear-gradient(180deg, #0D0B0A 0%, #09090A 100%);
+      color:var(--ivory); font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh;
+    }
+    #loginScreen { position:fixed; inset:0; z-index:2000; background:radial-gradient(circle at 50% 25%, rgba(212,168,67,0.16), var(--onyx) 65%); display:flex; align-items:center; justify-content:center; padding:20px; }
+    .login-card { width:100%; max-width:390px; background:var(--surface); border:1px solid var(--gold); border-radius:20px; padding:34px 28px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.85); }
+    .brand-serif { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:700; letter-spacing:2px; background:linear-gradient(135deg,#F6EFE4,#F2D06B,#C8CCD0); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
     .pin-input { width:100%; text-align:center; font-family:'JetBrains Mono',monospace; font-size:24px; letter-spacing:10px; padding:14px; background:var(--onyx); border:1px solid var(--border); border-radius:12px; color:var(--gold-bright); margin:20px 0 14px; }
-    .topbar { position:sticky; top:0; z-index:100; background:rgba(20,21,23,0.97); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .topbar { position:sticky; top:0; z-index:100; background:rgba(18,15,13,0.96); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
     .nav-pills { display:flex; gap:7px; flex-wrap:wrap; }
     .nav-pill { background:var(--surface-2); border:1px solid var(--border); color:var(--silver); padding:8px 13px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer; }
     .nav-pill.active { background:linear-gradient(135deg,var(--gold-bright),var(--gold)); color:var(--onyx); font-weight:800; }
@@ -27,28 +34,41 @@
     .tab-panel.active { display:block; }
     .operations-grid { display:grid; grid-template-columns:1.55fr 1fr; gap:20px; align-items:start; }
     @media (max-width:1024px) { .operations-grid { grid-template-columns:1fr; } }
-    .zone-title { font-family:'Cormorant Garamond',serif; font-size:21px; color:var(--gold-bright); margin:16px 0 10px; border-bottom:1px solid var(--border); padding-bottom:4px; }
-    .tables-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(162px,1fr)); gap:12px; }
-    .table-tile { background:var(--surface); border:2px solid var(--border); border-radius:15px; padding:13px; cursor:pointer; min-height:126px; display:flex; flex-direction:column; justify-content:space-between; }
-    .table-tile.st-EN_ESPERA { border-color:var(--st-espera); box-shadow:0 0 18px rgba(230,57,70,0.22); }
-    .table-tile.st-ADICION_ESPERA { border-color:var(--st-adicion); }
-    .table-tile.st-PREPARANDO { border-color:var(--st-preparando); }
-    .table-tile.st-ENTREGADO { border-color:var(--st-entregado); }
+    .zone-header { display:flex; justify-content:space-between; align-items:center; margin:16px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    .zone-title { font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--gold-bright); margin:0; }
+    .tables-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(172px,1fr)); gap:12px; }
+    .table-tile {
+      background:linear-gradient(160deg, rgba(34,27,23,0.95), rgba(16,15,16,0.98));
+      border:2px solid var(--border); border-radius:16px; padding:13px; cursor:pointer; min-height:134px;
+      display:flex; flex-direction:column; justify-content:space-between; transition:transform .15s ease, box-shadow .2s ease;
+      position:relative;
+    }
+    .table-tile:hover { transform:translateY(-2px); }
+    .table-tile.drag-over { outline:2px dashed var(--gold-bright); transform:scale(1.02); }
+    .table-tile.st-EN_ESPERA { border-color:var(--st-espera); box-shadow:0 0 20px rgba(239,68,68,0.28); }
+    .table-tile.st-ADICION_ESPERA { border-color:var(--st-adicion); box-shadow:0 0 18px rgba(249,115,22,0.25); }
+    .table-tile.st-PREPARANDO { border-color:var(--st-preparando); box-shadow:0 0 18px rgba(234,179,8,0.22); }
+    .table-tile.st-ENTREGADO { border-color:var(--st-entregado); box-shadow:0 0 16px rgba(16,185,129,0.2); }
+    .table-art { font-size:20px; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5)); }
+    .reorder-controls { display:flex; gap:6px; margin-top:8px; }
+    .reorder-controls button { flex:1; background:rgba(255,255,255,0.08); border:1px solid var(--border); color:var(--gold-bright); border-radius:7px; padding:4px 0; font-size:11px; font-weight:700; cursor:pointer; }
     .fifo-panel { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px; position:sticky; top:76px; max-height:calc(100vh - 96px); overflow-y:auto; }
-    .fifo-card { background:var(--surface-2); border-left:4px solid var(--st-espera); border-radius:12px; padding:13px; margin-bottom:11px; }
+    .fifo-group { background:var(--surface-2); border:1px solid var(--border); border-left:4px solid var(--st-espera); border-radius:14px; padding:14px; margin-bottom:13px; }
+    .fifo-group.prep { border-left-color:var(--st-preparando); }
+    .fifo-group.done { border-left-color:var(--st-entregado); }
     .btn-gold { background:linear-gradient(135deg,var(--gold-bright),var(--gold)); color:var(--onyx); border:none; border-radius:10px; padding:9px 14px; font-weight:800; font-size:12px; cursor:pointer; }
     .btn-outline { background:transparent; border:1px solid var(--border); color:var(--silver); border-radius:10px; padding:8px 12px; font-size:12px; cursor:pointer; }
-    .btn-success { background:rgba(42,157,143,0.22); border:1px solid var(--st-entregado); color:#64DFDF; border-radius:10px; padding:8px 12px; font-weight:700; font-size:12px; cursor:pointer; }
-    .btn-danger { background:rgba(230,57,70,0.16); border:1px solid var(--st-espera); color:#FF8FA3; border-radius:10px; padding:8px 12px; font-weight:700; font-size:12px; cursor:pointer; }
+    .btn-success { background:rgba(16,185,129,0.22); border:1px solid var(--st-entregado); color:#6EE7B7; border-radius:10px; padding:8px 12px; font-weight:700; font-size:12px; cursor:pointer; }
+    .btn-danger { background:rgba(239,68,68,0.16); border:1px solid var(--st-espera); color:#FCA5A5; border-radius:10px; padding:8px 12px; font-weight:700; font-size:12px; cursor:pointer; }
     .input-dark { width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:9px 11px; color:var(--ivory); font-size:12.5px; }
     .card-box { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px; }
     .grid-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:12px; }
     .qr-cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(205px,1fr)); gap:15px; margin-top:16px; }
     .qr-tent-card { background:#0E0F11; border:2px solid var(--gold); border-radius:16px; padding:18px; text-align:center; display:flex; flex-direction:column; align-items:center; }
     .qr-box-white { background:#FFF; padding:9px; border-radius:10px; margin:10px 0; }
-    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:1500; display:none; align-items:center; justify-content:center; padding:16px; }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:1500; display:none; align-items:center; justify-content:center; padding:16px; }
     .modal-overlay.open { display:flex; }
-    .modal-box { width:100%; max-width:600px; max-height:90vh; overflow-y:auto; background:var(--surface); border:1px solid rgba(229,193,88,0.45); border-radius:20px; padding:22px; }
+    .modal-box { width:100%; max-width:620px; max-height:90vh; overflow-y:auto; background:var(--surface); border:1px solid var(--gold); border-radius:20px; padding:22px; }
     #toast { position:fixed; bottom:22px; right:22px; background:var(--surface-2); border:1px solid var(--gold); padding:12px 18px; border-radius:12px; font-size:12.5px; font-weight:700; z-index:9999; transform:translateY(120px); transition:transform 0.3s; }
     #toast.show { transform:translateY(0); }
     @media print {
@@ -84,20 +104,30 @@
       <button class="nav-pill" id="pill_MesasQR" onclick="cambiarTab('MesasQR')">📱 Mesas & QR</button>
       <button class="nav-pill" id="pill_Caja" onclick="cambiarTab('Caja')">📊 Contabilidad</button>
     </nav>
-    <div style="display:flex;gap:8px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-outline" id="btnModoReorden" onclick="toggleModoReorden()">✥ Reordenar Mesas</button>
       <button class="btn-outline" id="btnSound" onclick="sonidoOn=!sonidoOn;this.innerText=sonidoOn?'🔔 ON':'🔕 OFF'">🔔 ON</button>
-      <button class="btn-outline" onclick="refrescarManual()">🔄</button>
-      <button class="btn-outline" style="color:#FF8FA3;" onclick="sessionStorage.clear();location.reload()">Salir</button>
+      <button class="btn-outline" onclick="refrescarManual(true)">🔄</button>
+      <button class="btn-outline" style="color:#FCA5A5;" onclick="sessionStorage.clear();location.reload()">Salir</button>
     </div>
   </header>
 
   <section id="tabSalon" class="tab-panel active">
     <div id="alertsBar" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
     <div class="operations-grid">
-      <div id="mapaMesas"></div>
+      <div>
+        <div id="reordenBanner" style="display:none;background:rgba(242,208,107,0.14);border:1px solid var(--gold);border-radius:12px;padding:12px 15px;margin-bottom:12px;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:12.5px;">✥ <strong>Modo distribución activo:</strong> arrastra las mesas o usa ◀ / ▶ para acomodarlas según tu salón.</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-gold" onclick="guardarOrdenMesas()">💾 Guardar Distribución</button>
+            <button class="btn-outline" onclick="toggleModoReorden(false)">Cancelar</button>
+          </div>
+        </div>
+        <div id="mapaMesas"></div>
+      </div>
       <aside class="fifo-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h3 style="margin:0;font-size:16px;">Fila de Despacho (FIFO)</h3>
+          <h3 style="margin:0;font-size:16px;">Fila de Despacho por Mesa (FIFO)</h3>
           <span id="fifoCount" style="color:var(--gold-bright);font-weight:700;font-size:12px;">0</span>
         </div>
         <div id="fifoList"></div>
@@ -111,15 +141,27 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;">
         <div><label style="font-size:11px;color:var(--silver);">MODO DE JORNADA</label><select id="cfgModo" class="input-dark"><option value="AUTO">AUTO (Horario & Día)</option><option value="AMBOS">AMBOS (Ejecutivo + Carta)</option><option value="SOLO_EJECUTIVO">SOLO_EJECUTIVO</option><option value="SOLO_NOCHE">SOLO_NOCHE</option></select></div>
         <div><label style="font-size:11px;color:var(--silver);">PRECIO EJECUTIVO (CARTA)</label><input type="number" id="cfgPrecioEjec" class="input-dark" /></div>
-        <div><label style="font-size:11px;color:var(--silver);">PROPINA SUGERIDA (%)</label><input type="number" id="cfgPropina" class="input-dark" /></div>
+        <div><label style="font-size:11px;color:var(--silver);">PROPINA MESA (%)</label><input type="number" id="cfgPropina" class="input-dark" /></div>
         <button class="btn-gold" style="height:38px;" onclick="guardarConfigRapida()">💾 Guardar en Sheets</button>
       </div>
     </div>
+
+    <div class="card-box">
+      <h3 style="margin:0 0 12px;color:var(--gold-bright);">➕ Agregar Nueva Opción al Banco & Ejecutivo Semanal</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
+        <div><label style="font-size:11px;color:var(--silver);">DÍA</label><select id="newEjDia" class="input-dark"><option>TODOS</option><option>LUNES</option><option>MARTES</option><option>MIERCOLES</option><option>JUEVES</option><option>VIERNES</option><option>SABADO</option><option>DOMINGO</option></select></div>
+        <div><label style="font-size:11px;color:var(--silver);">SECCIÓN</label><select id="newEjPaso" class="input-dark"><option>1. SOPA O CREMA</option><option>2. PRINCIPIO</option><option>3. CARNE / PROTEÍNA</option><option>4. SOBREMESA</option></select></div>
+        <div><label style="font-size:11px;color:var(--silver);">NOMBRE DEL PLATO / OPCIÓN</label><input type="text" id="newEjNombre" class="input-dark" placeholder="Ej. Tilapia asada al ajillo" /></div>
+        <div><label style="font-size:11px;color:var(--silver);">SUPLEMENTO (OPCIONAL)</label><input type="number" id="newEjExtra" class="input-dark" value="0" /></div>
+        <button class="btn-gold" style="height:38px;" onclick="agregarOpcionEjecutivo()">➕ Guardar en Sheets</button>
+      </div>
+    </div>
+
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
       <h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-size:26px;">Programación Semanal del Ejecutivo (Lun–Dom)</h2>
       <div style="display:flex;gap:6px;flex-wrap:wrap;" id="filtroDiaEjec"></div>
     </div>
-    <div class="grid-cards" id="ejecutivoAdminGrid"></div>
+    <div id="ejecutivoAdminSecciones"></div>
   </section>
 
   <section id="tabCarta" class="tab-panel">
@@ -129,7 +171,7 @@
     </div>
     <h3 style="color:var(--gold-bright);">Platos de la Carta</h3>
     <div class="grid-cards" id="menuAdminGrid"></div>
-    <h3 style="color:var(--gold-bright);margin-top:24px;">Adiciones de la Carta</h3>
+    <h3 style="color:var(--gold-bright);margin-top:24px;">Adiciones de la Carta (No aplican al Ejecutivo)</h3>
     <div class="grid-cards" id="adicionesAdminGrid"></div>
   </section>
 
@@ -157,13 +199,17 @@
     </div>
   </section>
 
-  <div class="modal-overlay" id="modalMesa" onclick="if(event.target===this)cerrarModal()"><div class="modal-box" id="modalMesaContent"></div></div>
+  <div class="modal-overlay" id="modalMesa" onclick="if(event.target===this)cerrarModal()">
+    <div class="modal-box" id="modalMesaContent"></div>
+  </div>
 
   <script>
     const URL_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbyCYhTaI_Rrd6AITlWvbcLLOAi7IxHlkymRV-b0HtUdeuBSQ_LfFLDOS5S3WtDlkI0/exec';
     let pin = sessionStorage.getItem('cys_pin') || '';
     let db = { mesas: [], ordenesActivas: [], menuCompleto: [], ejecutivoCompleto: [], adicionesCompletas: [], bancos: {}, configOperativa: {}, contabilidadHoy: {} };
-    let filtroDia = 'TODOS_DIAS', sonidoOn = true, audioCtx = null, primeraCarga = false, conocidas = new Set(), abiertaModal = null;
+    let filtroDia = 'TODOS_DIAS', sonidoOn = true, audioCtx = null, primeraCarga = false, conocidas = new Set();
+    let abiertaModal = null, propinaEditadaManual = false, modoReorden = false, mesaArrastrada = null;
+    let pollInterval = null, fallosConsecutivos = 0;
 
     const fmtCOP = v => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
     function showToast(m) { const t = document.getElementById('toast'); t.innerText = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); }
@@ -190,6 +236,11 @@
       return await r.json();
     }
 
+    function programarPolling(ms = 9000) {
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(() => refrescarManual(false), ms);
+    }
+
     async function autenticar() {
       pin = document.getElementById('pinInput').value.trim();
       const res = await api('admin_dashboard');
@@ -197,13 +248,23 @@
       sessionStorage.setItem('cys_pin', pin);
       document.getElementById('loginScreen').style.display = 'none';
       pintar(res);
-      setInterval(refrescarManual, 6000);
+      programarPolling(9000);
     }
 
-    async function refrescarManual() {
-      if (document.visibilityState !== 'visible' || !pin) return;
-      const res = await api('admin_dashboard');
-      if (res.estado === 'exito') pintar(res);
+    async function refrescarManual(forzado = false) {
+      if (!pin) return;
+      if (!forzado && (document.visibilityState !== 'visible' || modoReorden)) return;
+      try {
+        const res = await api('admin_dashboard');
+        if (res.estado === 'exito') {
+          fallosConsecutivos = 0;
+          programarPolling(9000);
+          pintar(res);
+        }
+      } catch (e) {
+        fallosConsecutivos++;
+        programarPolling(Math.min(30000, 9000 * (fallosConsecutivos + 1)));
+      }
     }
 
     function pintar(res) {
@@ -213,45 +274,146 @@
       if (hayNueva) sonar();
       primeraCarga = true;
       document.getElementById('syncLabel').innerText = 'En vivo · ' + new Date().toLocaleTimeString('es-CO', { hour12: false });
+
       renderAlertas(); renderMapa(); renderFIFO(); renderEjecutivoAdmin(); renderCartaAdmin(); renderCaja();
-      if (abiertaModal) abrirMesa(abiertaModal);
-    }
-
-    function renderAlertas() {
-      const al = db.mesas.filter(m => m.alerta && m.alerta !== 'RECHAZADA_TEMPORAL');
-      document.getElementById('alertsBar').innerHTML = al.map(m => `<div style="background:rgba(56,189,248,0.14);border:1px solid var(--st-alerta);border-radius:12px;padding:11px 15px;display:flex;justify-content:space-between;align-items:center;"><div><strong>🚨 MESA ${m.numero} · ${m.alerta}</strong> — <span style="font-size:12px;">${m.detalleAlerta}</span></div><div style="display:flex;gap:8px;"><button class="btn-gold" onclick="abrirMesa('${m.numero}')">Gestionar</button><button class="btn-outline" onclick="api('admin_limpiar_alerta',{mesa:'${m.numero}'}).then(refrescarManual)">✓</button></div></div>`).join('');
-    }
-
-    function renderMapa() {
-      const zonas = {};
-      db.mesas.forEach(m => { (zonas[m.zona || 'SALÓN'] = zonas[m.zona || 'SALÓN'] || []).push(m); });
-      document.getElementById('mapaMesas').innerHTML = Object.keys(zonas).map(z => `
-        <div class="zone-title">${z}</div>
-        <div class="tables-grid">${zonas[z].map(m => {
-          const ords = db.ordenesActivas.filter(o => o.idSesion === m.idSesion);
-          const tot = ords.reduce((s, o) => s + o.totalCOP, 0);
-          return `<div class="table-tile st-${m.estado}" onclick="abrirMesa('${m.numero}')"><div style="display:flex;justify-content:space-between;"><strong>Mesa ${m.numero}</strong><small style="color:var(--gold-bright);">${m.estado}</small></div>${m.alerta && m.alerta !== 'RECHAZADA_TEMPORAL' ? `<div style="font-size:10px;color:#7DD3FC;margin:4px 0;">🔔 ${m.alerta}</div>` : ''}<div>${m.estado !== 'LIBRE' ? `<div style="font-family:'JetBrains Mono',monospace;color:var(--gold-bright);font-weight:700;">${fmtCOP(tot)}</div><small class="t-live" data-s="${m.horaApertura}" style="color:var(--silver-muted);">--:--</small>` : `<small style="color:var(--silver-muted);">Libre</small>`}</div></div>`;
-        }).join('')}</div>
-      `).join('');
+      if (abiertaModal && !document.activeElement?.closest('#modalMesa')) abrirMesa(abiertaModal, true);
     }
 
     function parseFecha(s) {
       if (!s) return null;
-      const [f, h] = String(s).split(' '), [d, m, y] = (f || '').split('/').map(Number), [hh, mm, ss] = (h || '').split(':').map(Number);
-      return new Date(y, m - 1, d, hh || 0, mm || 0, ss || 0);
+      const str = String(s).trim();
+      const iso = new Date(str);
+      if (!isNaN(iso.getTime()) && (str.includes('T') || str.includes('-'))) return iso;
+      const [f, h] = str.split(' ');
+      const [d, m, y] = (f || '').split('/').map(Number);
+      const [hh, mm, ss] = (h || '').split(':').map(Number);
+      if (!y || !m || !d) return null;
+      const dt = new Date(y, m - 1, d, hh || 0, mm || 0, ss || 0);
+      return isNaN(dt.getTime()) ? null : dt;
     }
 
+    function iconoMesa(m) {
+      if (m.alerta === 'SOLICITA_LIBERACION') return '🚨';
+      if (m.alerta === 'PEDIR_CUENTA') return '🧾';
+      if (m.alerta === 'LLAMAR_MESERO') return '🙋‍♂️';
+      if (m.estado === 'EN_ESPERA') return '🔥';
+      if (m.estado === 'ADICION_ESPERA') return '➕';
+      if (m.estado === 'PREPARANDO') return '🥩';
+      if (m.estado === 'ENTREGADO') return '🥂';
+      return (m.zona || '').includes('TERRAZA') ? '🌴' : '🍽️';
+    }
+
+    function renderAlertas() {
+      const al = db.mesas.filter(m => m.alerta && m.alerta !== 'RECHAZADA_TEMPORAL');
+      document.getElementById('alertsBar').innerHTML = al.map(m => `<div style="background:rgba(56,189,248,0.14);border:1px solid var(--st-alerta);border-radius:12px;padding:11px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><div><strong>🚨 MESA ${m.numero} · ${m.alerta}</strong> — <span style="font-size:12px;">${m.detalleAlerta}</span></div><div style="display:flex;gap:8px;"><button class="btn-gold" onclick="abrirMesa('${m.numero}')">Gestionar</button><button class="btn-outline" onclick="api('admin_limpiar_alerta',{mesa:'${m.numero}'}).then(()=>refrescarManual(true))">✓</button></div></div>`).join('');
+    }
+
+    function renderMapa() {
+      const zonas = {};
+      db.mesas.forEach(m => { (zonas[m.zona || 'SALÓN PRINCIPAL'] = zonas[m.zona || 'SALÓN PRINCIPAL'] || []).push(m); });
+      document.getElementById('mapaMesas').innerHTML = Object.keys(zonas).map(z => `
+        <div class="zone-header"><h3 class="zone-title">${z}</h3><small style="color:var(--silver-muted);">${zonas[z].length} mesas</small></div>
+        <div class="tables-grid">${zonas[z].map(m => {
+          const ords = db.ordenesActivas.filter(o => o.idSesion === m.idSesion);
+          const tot = ords.reduce((s, o) => s + o.totalCOP, 0);
+          return `<div class="table-tile st-${m.estado}" draggable="${modoReorden}" ondragstart="onDragMesa('${m.numero}')" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="onDropMesa('${m.numero}',this)" onclick="if(!modoReorden)abrirMesa('${m.numero}')">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="display:flex;align-items:center;gap:6px;"><span class="table-art">${iconoMesa(m)}</span><strong>Mesa ${m.numero}</strong></span>
+                <small style="color:var(--gold-bright);font-size:10px;font-weight:700;">${m.estado}</small>
+              </div>
+              ${m.alerta && m.alerta !== 'RECHAZADA_TEMPORAL' ? `<div style="font-size:10.5px;color:#7DD3FC;margin-top:5px;">🔔 ${m.alerta}</div>` : ''}
+            </div>
+            <div>
+              ${m.estado !== 'LIBRE'
+                ? `<div style="font-family:'JetBrains Mono',monospace;color:var(--gold-bright);font-weight:700;font-size:14px;">${fmtCOP(tot)}</div><small class="t-live" data-s="${m.horaApertura}" style="color:var(--silver-muted);">--:--</small>`
+                : `<small style="color:var(--silver-muted);">Libre · Sin petición</small>`}
+              ${modoReorden ? `<div class="reorder-controls" onclick="event.stopPropagation()"><button onclick="moverMesa('${m.numero}',-1)">◀</button><button onclick="moverMesa('${m.numero}',1)">▶</button></div>` : ''}
+            </div>
+          </div>`;
+        }).join('')}</div>
+      `).join('');
+    }
+
+    function toggleModoReorden(forzar) {
+      modoReorden = typeof forzar === 'boolean' ? forzar : !modoReorden;
+      document.getElementById('reordenBanner').style.display = modoReorden ? 'flex' : 'none';
+      document.getElementById('btnModoReorden').classList.toggle('active', modoReorden);
+      renderMapa();
+    }
+    function onDragMesa(num) { mesaArrastrada = String(num); }
+    function onDropMesa(destinoNum, el) {
+      el.classList.remove('drag-over');
+      if (!mesaArrastrada || mesaArrastrada === String(destinoNum)) return;
+      const idxA = db.mesas.findIndex(m => m.numero === mesaArrastrada);
+      const idxB = db.mesas.findIndex(m => m.numero === String(destinoNum));
+      if (idxA === -1 || idxB === -1) return;
+      const [item] = db.mesas.splice(idxA, 1);
+      db.mesas.splice(idxB, 0, item);
+      mesaArrastrada = null;
+      renderMapa();
+    }
+    function moverMesa(num, delta) {
+      const idx = db.mesas.findIndex(m => m.numero === String(num));
+      const dest = idx + delta;
+      if (idx === -1 || dest < 0 || dest >= db.mesas.length) return;
+      const [item] = db.mesas.splice(idx, 1);
+      db.mesas.splice(dest, 0, item);
+      renderMapa();
+    }
+    async function guardarOrdenMesas() {
+      const orden = db.mesas.map(m => m.numero);
+      await api('admin_reordenar_mesas', { orden });
+      modoReorden = false;
+      document.getElementById('reordenBanner').style.display = 'none';
+      showToast('✓ Distribución de mesas guardada');
+      refrescarManual(true);
+    }
+
+    // FIFO AGRUPADO POR MESA (Subtotales individuales + Total de mesa)
     function renderFIFO() {
-      const cola = db.ordenesActivas.filter(o => o.estado === 'EN_ESPERA' || o.estado === 'PREPARANDO').sort((a, b) => (parseFecha(a.fechaHora) || 0) - (parseFecha(b.fechaHora) || 0));
-      document.getElementById('fifoCount').innerText = cola.length + ' en cola';
-      document.getElementById('badgeCola').innerText = cola.length ? `(${cola.length})` : '';
-      document.getElementById('fifoList').innerHTML = cola.length ? cola.map((o, i) => `
-        <div class="fifo-card">
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong>#${i+1} · MESA ${o.mesa} <small style="color:var(--silver-muted);">(${o.comensal})</small></strong><span class="t-live" data-s="${o.fechaHora}" style="color:#FF8FA3;font-family:'JetBrains Mono',monospace;font-size:12px;">00:00</span></div>
-          <div style="font-size:12.5px;white-space:pre-line;line-height:1.45;">${o.resumen}</div>
-          <div style="display:flex;gap:8px;margin-top:10px;">
-            ${o.estado === 'EN_ESPERA' ? `<button class="btn-gold" style="flex:1;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'PREPARANDO'}).then(refrescarManual)">🔥 A Parrilla</button>` : `<button class="btn-success" style="flex:1;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'ENTREGADO'}).then(refrescarManual)">✓ Entregado</button>`}
-            <button class="btn-danger" onclick="anular('${o.idOrden}')">✕</button>
+      const porMesa = {};
+      db.ordenesActivas.forEach(o => {
+        const key = String(o.mesa);
+        if (!porMesa[key]) porMesa[key] = { mesa: key, ordenes: [], totalCOP: 0, fechaMasAntigua: o.fechaHora, tienePendiente: false, tienePrep: false };
+        porMesa[key].ordenes.push(o);
+        porMesa[key].totalCOP += Number(o.totalCOP || 0);
+        if (o.estado === 'EN_ESPERA') porMesa[key].tienePendiente = true;
+        if (o.estado === 'PREPARANDO') porMesa[key].tienePrep = true;
+        const da = parseFecha(o.fechaHora), dbDt = parseFecha(porMesa[key].fechaMasAntigua);
+        if (da && (!dbDt || da < dbDt)) porMesa[key].fechaMasAntigua = o.fechaHora;
+      });
+
+      const grupos = Object.values(porMesa)
+        .filter(g => g.tienePendiente || g.tienePrep)
+        .sort((a, b) => (parseFecha(a.fechaMasAntigua) || 0) - (parseFecha(b.fechaMasAntigua) || 0));
+
+      document.getElementById('fifoCount').innerText = grupos.length + ' mesa(s)';
+      document.getElementById('badgeCola').innerText = grupos.length ? `(${grupos.length})` : '';
+
+      document.getElementById('fifoList').innerHTML = grupos.length ? grupos.map((g, idx) => `
+        <div class="fifo-group ${g.tienePendiente ? '' : 'prep'}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div><span style="color:var(--gold-bright);font-weight:800;font-size:11px;">#${idx+1}</span> <strong style="font-size:15px;">MESA ${g.mesa}</strong></div>
+            <span class="t-live" data-s="${g.fechaMasAntigua}" style="color:#FCA5A5;font-family:'JetBrains Mono',monospace;font-size:12px;">--:--</span>
+          </div>
+          ${g.ordenes.map(o => `
+            <div style="background:rgba(0,0,0,0.28);border-radius:10px;padding:9px 10px;margin-bottom:7px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                <strong>👤 ${o.comensal} <small style="color:var(--gold-bright);">(${o.estado})</small></strong>
+                <strong style="font-family:'JetBrains Mono',monospace;">${fmtCOP(o.totalCOP)}</strong>
+              </div>
+              <div style="font-size:12px;white-space:pre-line;line-height:1.4;color:var(--silver);">${o.resumen}</div>
+              <div style="display:flex;gap:6px;margin-top:7px;">
+                ${o.estado === 'EN_ESPERA' ? `<button class="btn-gold" style="padding:5px 10px;font-size:11px;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'PREPARANDO'}).then(()=>refrescarManual(true))">🔥 A Parrilla</button>` : ''}
+                ${o.estado !== 'ENTREGADO' ? `<button class="btn-success" style="padding:5px 10px;font-size:11px;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'ENTREGADO'}).then(()=>refrescarManual(true))">✓ Entregado</button>` : ''}
+                <button class="btn-danger" style="padding:5px 8px;font-size:11px;" onclick="anular('${o.idOrden}')">✕</button>
+              </div>
+            </div>
+          `).join('')}
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:8px;margin-top:4px;">
+            <span style="font-size:12px;color:var(--silver-muted);">Subtotal Mesa ${g.mesa}</span>
+            <strong style="font-family:'JetBrains Mono',monospace;color:var(--gold-bright);font-size:14px;">${fmtCOP(g.totalCOP)}</strong>
           </div>
         </div>
       `).join('') : `<p style="color:var(--silver-muted);text-align:center;">Sin comandas pendientes.</p>`;
@@ -259,67 +421,101 @@
 
     function actualizarTimers() {
       document.querySelectorAll('.t-live').forEach(el => {
-        const dt = parseFecha(el.getAttribute('data-s')); if (!dt) return;
+        const dt = parseFecha(el.getAttribute('data-s'));
+        if (!dt) { el.innerText = '⏱ --:--'; return; }
         const s = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
         el.innerText = '⏱ ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
       });
     }
 
-    async function anular(idOrden) { const motivo = prompt('Motivo de anulación:'); if (!motivo) return; await api('admin_cambiar_estado_orden', { idOrden, nuevoEstado: 'ANULADO', motivo }); refrescarManual(); }
+    async function anular(idOrden) { const motivo = prompt('Motivo de anulación:'); if (!motivo) return; await api('admin_cambiar_estado_orden', { idOrden, nuevoEstado: 'ANULADO', motivo }); refrescarManual(true); }
 
     function renderEjecutivoAdmin() {
       const cfg = db.configOperativa || {};
-      document.getElementById('cfgModo').value = cfg.modoJornada || 'AUTO';
-      document.getElementById('cfgPrecioEjec').value = cfg.precioEjecutivo || '18';
-      document.getElementById('cfgPropina').value = cfg.porcentajePropina ?? 10;
+      if (!document.activeElement?.closest('#tabEjecutivo')) {
+        document.getElementById('cfgModo').value = cfg.modoJornada || 'AUTO';
+        document.getElementById('cfgPrecioEjec').value = cfg.precioEjecutivo || '18';
+        document.getElementById('cfgPropina').value = cfg.porcentajePropina ?? 10;
+      }
 
       const dias = ['TODOS_DIAS', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO', 'TODOS'];
       document.getElementById('filtroDiaEjec').innerHTML = dias.map(d => `<button class="nav-pill ${filtroDia===d?'active':''}" onclick="filtroDia='${d}';renderEjecutivoAdmin()">${d==='TODOS_DIAS'?'Ver Todos':d}</button>`).join('');
 
       const lista = (db.ejecutivoCompleto || []).filter(e => filtroDia === 'TODOS_DIAS' || e.dia === filtroDia);
+      const secciones = ['1. SOPA O CREMA', '2. PRINCIPIO', '3. CARNE / PROTEÍNA', '4. SOBREMESA'];
       const bancoSegunPaso = p => p.includes('SOPA') ? (db.bancos?.sopas || []) : (p.includes('PRINCIPIO') ? (db.bancos?.principios || []) : (p.includes('CARNE') ? (db.bancos?.carnes || []) : (db.bancos?.sobremesas || [])));
 
-      document.getElementById('ejecutivoAdminGrid').innerHTML = lista.map(e => {
-        const opts = bancoSegunPaso(e.paso);
-        return `<div class="card-box" style="margin:0;">
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><small style="color:var(--gold-bright);font-weight:700;">${e.dia} · ${e.paso}</small><input type="checkbox" ${e.disponible?'checked':''} onchange="api('admin_toggle_item',{catalogo:'EJECUTIVO',idItem:'${e.id}',disponible:this.checked}).then(refrescarManual)" /></div>
-          <select class="input-dark" onchange="api('admin_cambiar_cupo_ejecutivo',{idCupo:'${e.id}',nuevaOpcion:this.value}).then(()=>{showToast('✓ Actualizado');refrescarManual();})">${[e.opcion, ...opts.filter(x=>x!==e.opcion)].map(o => `<option value="${o}" ${o===e.opcion?'selected':''}>${o}</option>`).join('')}</select>
-        </div>`;
+      document.getElementById('ejecutivoAdminSecciones').innerHTML = secciones.map(sec => {
+        const items = lista.filter(e => e.paso === sec);
+        if (!items.length) return '';
+        return `<div class="zone-header"><h3 class="zone-title">${sec}</h3><small style="color:var(--silver-muted);">${items.length} cupos</small></div><div class="grid-cards">${items.map(e => {
+          const opts = bancoSegunPaso(e.paso);
+          return `<div class="card-box" style="margin:0;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><small style="color:var(--gold-bright);font-weight:700;">${e.dia}</small><input type="checkbox" ${e.disponible?'checked':''} onchange="api('admin_toggle_item',{catalogo:'EJECUTIVO',idItem:'${e.id}',disponible:this.checked}).then(()=>refrescarManual(true))" /></div>
+            <select class="input-dark" onchange="api('admin_cambiar_cupo_ejecutivo',{idCupo:'${e.id}',nuevaOpcion:this.value}).then(()=>{showToast('✓ Actualizado');refrescarManual(true);})">${[e.opcion, ...opts.filter(x=>x!==e.opcion)].map(o => `<option value="${o}" ${o===e.opcion?'selected':''}>${o}</option>`).join('')}</select>
+          </div>`;
+        }).join('')}</div>`;
       }).join('');
+    }
+
+    async function agregarOpcionEjecutivo() {
+      const opcion = document.getElementById('newEjNombre').value.trim();
+      if (!opcion) return showToast('Escribe el nombre del plato/opción.');
+      await api('admin_agregar_opcion_ejecutivo', {
+        dia: document.getElementById('newEjDia').value,
+        paso: document.getElementById('newEjPaso').value,
+        opcion,
+        extra: Number(document.getElementById('newEjExtra').value || 0)
+      });
+      document.getElementById('newEjNombre').value = '';
+      document.getElementById('newEjExtra').value = '0';
+      showToast('✓ Agregado a DATOS_LISTAS y EJECUTIVO_DIA');
+      refrescarManual(true);
     }
 
     async function guardarConfigRapida() {
       await api('admin_actualizar_config', { cambios: { MODO_JORNADA: document.getElementById('cfgModo').value, PRECIO_EJECUTIVO: document.getElementById('cfgPrecioEjec').value, PORCENTAJE_PROPINA: document.getElementById('cfgPropina').value } });
-      showToast('✓ Parámetros guardados en CONFIG'); refrescarManual();
+      showToast('✓ Parámetros guardados en CONFIG'); refrescarManual(true);
     }
 
     function renderCartaAdmin() {
-      document.getElementById('menuAdminGrid').innerHTML = (db.menuCompleto || []).map(p => `<div class="card-box" style="margin:0;display:flex;justify-content:space-between;align-items:center;"><div><small style="color:var(--gold);">${p.tipo}</small><div style="font-weight:700;">${p.nombre}</div><small style="color:var(--silver-muted);">Carta: ${p.precioCarta} · ${fmtCOP(p.precioCOP)}</small></div><input type="checkbox" ${p.disponible?'checked':''} onchange="api('admin_toggle_item',{catalogo:'MENU',idItem:'${p.id}',disponible:this.checked}).then(refrescarManual)" /></div>`).join('');
-      document.getElementById('adicionesAdminGrid').innerHTML = (db.adicionesCompletas || []).map(a => `<div class="card-box" style="margin:0;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:700;">${a.nombre}</div><small style="color:var(--silver-muted);">+${a.precioCarta} · ${a.sugerirEn}</small></div><input type="checkbox" ${a.disponible?'checked':''} onchange="api('admin_toggle_item',{catalogo:'ADICIONES',idItem:'${a.id}',disponible:this.checked}).then(refrescarManual)" /></div>`).join('');
+      document.getElementById('menuAdminGrid').innerHTML = (db.menuCompleto || []).map(p => `<div class="card-box" style="margin:0;display:flex;justify-content:space-between;align-items:center;"><div><small style="color:var(--gold);">${p.tipo}</small><div style="font-weight:700;">${p.nombre}</div><small style="color:var(--silver-muted);">Carta: ${p.precioCarta} · ${fmtCOP(p.precioCOP)}</small></div><input type="checkbox" ${p.disponible?'checked':''} onchange="api('admin_toggle_item',{catalogo:'MENU',idItem:'${p.id}',disponible:this.checked}).then(()=>refrescarManual(true))" /></div>`).join('');
+      document.getElementById('adicionesAdminGrid').innerHTML = (db.adicionesCompletas || []).map(a => `<div class="card-box" style="margin:0;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:700;">${a.nombre}</div><small style="color:var(--silver-muted);">+${a.precioCarta} · ${a.sugerirEn}</small></div><input type="checkbox" ${a.disponible?'checked':''} onchange="api('admin_toggle_item',{catalogo:'ADICIONES',idItem:'${a.id}',disponible:this.checked}).then(()=>refrescarManual(true))" /></div>`).join('');
     }
 
-    async function limpiarCache() { await fetch(URL_APPS_SCRIPT, { method: 'POST', body: JSON.stringify({ action: 'clear_cache' }) }); refrescarManual(); showToast('⚡ Caché refrescada'); }
+    async function limpiarCache() { await fetch(URL_APPS_SCRIPT, { method: 'POST', body: JSON.stringify({ action: 'clear_cache' }) }); refrescarManual(true); showToast('⚡ Caché refrescada'); }
 
-    function abrirMesa(num) {
+    function abrirMesa(num, esAutoRefresh = false) {
       abiertaModal = String(num); const m = db.mesas.find(x => x.numero === abiertaModal); if (!m) return;
       const ords = db.ordenesActivas.filter(o => o.idSesion === m.idSesion);
       const tot = ords.reduce((s, o) => s + o.totalCOP, 0);
       const propSug = Math.round(tot * ((db.configOperativa?.porcentajePropina ?? 10) / 100));
       const medios = db.configOperativa?.mediosPago || ['Datáfono', 'Nequi / Transferencia', 'Efectivo'];
 
+      const prevPago = esAutoRefresh ? document.getElementById('mpC')?.value : null;
+      const prevProp = (esAutoRefresh && propinaEditadaManual) ? document.getElementById('prC')?.value : propSug;
+
       document.getElementById('modalMesaContent').innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;"><h3>Mesa ${m.numero} · ${m.zona}</h3><button class="btn-outline" onclick="cerrarModal()">✕</button></div>
-        ${m.alerta === 'SOLICITA_LIBERACION' ? `<div style="background:rgba(230,57,70,0.18);border:1px solid var(--st-espera);border-radius:12px;padding:12px;margin-bottom:12px;"><strong>🚨 Solicitud de apertura de nuevos clientes</strong><div style="display:flex;gap:8px;margin-top:8px;"><button class="btn-success" onclick="api('admin_resolver_liberacion',{mesa:'${m.numero}',decision:'APROBAR',metodoPago:document.getElementById('mpC').value,propinaCOP:document.getElementById('prC').value}).then(()=>{cerrarModal();refrescarManual();})">Aprobar y Liberar</button><button class="btn-danger" onclick="api('admin_resolver_liberacion',{mesa:'${m.numero}',decision:'RECHAZAR'}).then(()=>{cerrarModal();refrescarManual();})">Rechazar</button></div></div>` : ''}
-        ${ords.map(o => `<div style="background:var(--surface-2);border-radius:10px;padding:10px;margin-bottom:8px;"><strong>👤 ${o.comensal} (${o.estado}) · ${fmtCOP(o.totalCOP)}</strong><div style="white-space:pre-line;font-size:12.5px;margin-top:4px;">${o.resumen}</div></div>`).join('') || '<p style="color:var(--silver-muted);">Mesa libre.</p>'}
-        ${m.estado !== 'LIBRE' ? `<div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;"><select id="mpC" class="input-dark">${medios.map(x=>`<option>${x}</option>`).join('')}</select><input type="number" id="prC" class="input-dark" value="${propSug}" /><button class="btn-gold" style="grid-column:span 2;padding:12px;" onclick="api('admin_liberar_mesa',{mesa:'${m.numero}',metodoPago:document.getElementById('mpC').value,propinaCOP:document.getElementById('prC').value}).then(()=>{cerrarModal();showToast('✓ Mesa libre');refrescarManual();})">✅ COBRAR Y LIBERAR MESA</button></div>` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;"><h3>${iconoMesa(m)} Mesa ${m.numero} · ${m.zona}</h3><button class="btn-outline" onclick="cerrarModal()">✕</button></div>
+        ${m.alerta === 'SOLICITA_LIBERACION' ? `<div style="background:rgba(239,68,68,0.18);border:1px solid var(--st-espera);border-radius:12px;padding:12px;margin-bottom:12px;"><strong>🚨 Solicitud de apertura de nuevos clientes</strong><div style="display:flex;gap:8px;margin-top:8px;"><button class="btn-success" onclick="api('admin_resolver_liberacion',{mesa:'${m.numero}',decision:'APROBAR',metodoPago:document.getElementById('mpC').value,propinaCOP:document.getElementById('prC').value}).then(()=>{cerrarModal();refrescarManual(true);})">Aprobar y Liberar</button><button class="btn-danger" onclick="api('admin_resolver_liberacion',{mesa:'${m.numero}',decision:'RECHAZAR'}).then(()=>{cerrarModal();refrescarManual(true);})">Rechazar</button></div></div>` : ''}
+        ${ords.map(o => `<div style="background:var(--surface-2);border-radius:10px;padding:10px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;"><strong>👤 ${o.comensal} (${o.estado})</strong><strong style="font-family:'JetBrains Mono',monospace;color:var(--gold-bright);">${fmtCOP(o.totalCOP)}</strong></div><div style="white-space:pre-line;font-size:12.5px;margin-top:4px;">${o.resumen}</div></div>`).join('') || '<p style="color:var(--silver-muted);">Mesa libre.</p>'}
+        ${m.estado !== 'LIBRE' ? `
+          <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px;"><span>Total consumo de la mesa:</span><strong style="color:var(--gold-bright);font-family:'JetBrains Mono',monospace;">${fmtCOP(tot)}</strong></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div><label style="font-size:11px;color:var(--silver);">MEDIO DE PAGO</label><select id="mpC" class="input-dark">${medios.map(x=>`<option ${x===prevPago?'selected':''}>${x}</option>`).join('')}</select></div>
+              <div><label style="font-size:11px;color:var(--silver);">PROPINA TOTAL MESA (COP)</label><input type="number" id="prC" class="input-dark" value="${prevProp}" step="1000" oninput="propinaEditadaManual=true" /></div>
+              <button class="btn-gold" style="grid-column:span 2;padding:12px;" onclick="api('admin_liberar_mesa',{mesa:'${m.numero}',metodoPago:document.getElementById('mpC').value,propinaCOP:document.getElementById('prC').value}).then(()=>{cerrarModal();showToast('✓ Mesa libre');refrescarManual(true);})">✅ COBRAR Y LIBERAR MESA</button>
+            </div>
+          </div>` : ''}
       `;
       document.getElementById('modalMesa').classList.add('open');
     }
-    function cerrarModal() { abiertaModal = null; document.getElementById('modalMesa').classList.remove('open'); }
+    function cerrarModal() { abiertaModal = null; propinaEditadaManual = false; document.getElementById('modalMesa').classList.remove('open'); }
 
     async function guardarMesa() {
       await api('admin_guardar_mesa', { numero: document.getElementById('mNum').value.trim(), zona: document.getElementById('mZona').value.trim(), ordenVisual: Number(document.getElementById('mOrd').value || 1) });
-      document.getElementById('mNum').value = ''; refrescarManual(); renderQRs();
+      document.getElementById('mNum').value = ''; refrescarManual(true); renderQRs();
     }
 
     function renderQRs() {
@@ -337,7 +533,7 @@
       const c = db.contabilidadHoy || {}, act = db.ordenesActivas.reduce((s, o) => s + o.totalCOP, 0);
       document.getElementById('kpiCaja').innerHTML = `
         <div class="card-box"><small style="color:var(--silver-muted);">VENTAS HOY</small><div style="font-size:24px;color:var(--gold-bright);font-family:'JetBrains Mono',monospace;">${fmtCOP(c.ventasCOP)}</div></div>
-        <div class="card-box"><small style="color:var(--silver-muted);">EN SALÓN</small><div style="font-size:24px;color:#64DFDF;font-family:'JetBrains Mono',monospace;">${fmtCOP(act)}</div></div>
+        <div class="card-box"><small style="color:var(--silver-muted);">EN SALÓN</small><div style="font-size:24px;color:#6EE7B7;font-family:'JetBrains Mono',monospace;">${fmtCOP(act)}</div></div>
         <div class="card-box"><small style="color:var(--silver-muted);">PROPINAS</small><div style="font-size:24px;font-family:'JetBrains Mono',monospace;">${fmtCOP(c.propinasCOP)}</div></div>
       `;
       document.getElementById('cajaMetodos').innerHTML = Object.entries(c.porMetodo || {}).map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;"><span>${k}</span><strong>${fmtCOP(v)}</strong></div>`).join('') || 'Sin cierres aún.';
