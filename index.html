@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="4.3.0" />
+  <meta name="app-version" content="4.4.0" />
   <title>Carnes & Salsas — Carta Oficial</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,9 @@
       --burgundy-bright: #DC2626;
       --emerald: #10B981;
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
       background-color: var(--onyx);
@@ -119,6 +121,7 @@
       color: #FECACA; font-size: 11px; font-weight: 800; padding: 6px 10px;
       border-radius: 10px; cursor: pointer; white-space: nowrap;
     }
+    .btn-banner-cancel:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .sticky-nav {
       position: sticky; top: 53px; z-index: 120;
@@ -371,6 +374,7 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       cursor: pointer; box-shadow: 0 10px 28px rgba(212,168,67,0.38);
     }
+    .floating-waiter-btn:disabled { opacity: 0.7; cursor: wait; }
     .floating-waiter-btn.notified {
       background: linear-gradient(135deg, #10B981, #047857);
       color: #FFFFFF; box-shadow: 0 10px 28px rgba(16,185,129,0.42);
@@ -387,6 +391,7 @@
       box-shadow: 0 10px 24px rgba(0,0,0,0.6);
     }
     .floating-cancel-btn.show { display: flex; }
+    .floating-cancel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .nav-tabs-bar {
       background: rgba(21,18,16,0.97); border: 1px solid var(--silver-border);
@@ -506,7 +511,7 @@
         <div style="font-size:12.5px; font-weight:800; color:#6EE7B7;" id="waiterBannerTitle">¡Mesero notificado! En camino</div>
         <div style="font-size:11px; color:var(--silver); margin-top:2px;" id="waiterBannerSub">Se apagará cuando el mesero te atienda.</div>
       </div>
-      <button type="button" class="btn-banner-cancel tap-fx" onclick="cancelarLlamadoMeseroCliente()">✕ Cancelar</button>
+      <button type="button" id="btnBannerCancel" class="btn-banner-cancel tap-fx" onclick="cancelarLlamadoMeseroCliente()">✕ Cancelar</button>
     </div>
 
     <!-- MÓDULO 1: VITRINA DE LA CARTA -->
@@ -650,7 +655,7 @@
     let configApp = {}, menuData = [], ejecutivoData = [], adicionesData = [], juegosData = { ruleta: [], trivia: [] }, listaMesasDisponibles = [];
     let categoriaActiva = 'TODAS', mesaActual = '', mesaInfoServidor = {};
     let idxTrivia = 0, rachaTrivia = 0, triviaRespondida = false;
-    let pollTimer = null, syncEnCurso = false, audioCtx = null;
+    let pollTimer = null, syncEnCurso = false, peticionMeseroEnVuelo = false, ultimaRecargaCatalogoTs = 0, audioCtx = null;
 
     let lockEnvioAlertaHasta = 0;
     let alertaConfirmadaPorServidor = false;
@@ -669,6 +674,15 @@
 
     let anguloActual = 0, girandoRuleta = false;
     const COLORES_RULETA = ['#8B1E1E', '#1D1815', '#B7791F', '#29211C', '#991B1B', '#161311', '#C6922C', '#241C18'];
+
+    function escHtml(s) {
+      return String(s === undefined || s === null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     let toastTimer;
     function showToast(msg) {
@@ -706,19 +720,22 @@
     function esUrlImagenValida(url) { const s = String(url || '').trim(); return /^https?:\/\//i.test(s) && !/\s/.test(s); }
     function renderImgSegura(url, alt, extraStyle = '') {
       if (!esUrlImagenValida(url)) return `<div class="img-fallback" style="${extraStyle}">🥩</div>`;
-      return `<img src="${url.replace(/"/g,'&quot;')}" alt="${String(alt||'').replace(/"/g,'&quot;')}" loading="lazy" referrerpolicy="no-referrer" style="${extraStyle}" onerror="this.outerHTML='<div class=\\'img-fallback\\'>🥩</div>';" />`;
+      return `<img src="${escHtml(url)}" alt="${escHtml(alt)}" loading="lazy" referrerpolicy="no-referrer" style="${extraStyle}" onerror="this.outerHTML='<div class=\\'img-fallback\\'>🥩</div>';" />`;
     }
     function renderEtiquetaSegura(etiqueta) {
       const txt = String(etiqueta || '').trim();
       if (!txt || /^https?:\/\//i.test(txt)) return '';
-      return `<span class="mkt-badge" style="margin-bottom:5px;">${txt}</span>`;
+      return `<span class="mkt-badge" style="margin-bottom:5px;">${escHtml(txt)}</span>`;
     }
     function parseVariantes(raw) {
       if (!raw) return [];
       return raw.split(';').map(b => {
-        const [t, vals] = b.split(':');
+        const idx = b.indexOf(':');
+        if (idx === -1) return null;
+        const t = b.substring(0, idx).trim();
+        const vals = b.substring(idx + 1).trim();
         if (!t || !vals) return null;
-        return { titulo: t.trim(), valores: vals.split(',').map(v => v.trim()).filter(Boolean) };
+        return { titulo: t, valores: vals.split(',').map(v => v.trim()).filter(Boolean) };
       }).filter(Boolean);
     }
 
@@ -758,9 +775,19 @@
       inpSearch.addEventListener('keyup', dispararFiltro);
       inpSearch.addEventListener('search', dispararFiltro);
 
+      // Si el cliente vuelve a activar su pantalla después de un rato, refresca disponibilidad real de platos
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (mesaActual) sincronizarEstadoMesa();
+          if (Date.now() - ultimaRecargaCatalogoTs > 45000) {
+            cargarCartaInicial(true);
+          }
+        }
+      });
+
       const params = new URLSearchParams(window.location.search);
       mesaActual = (params.get('mesa') || localStorage.getItem('cys_mesa') || '').replace(/^MESA\s*/i, '').trim();
-      await cargarCartaInicial();
+      await cargarCartaInicial(false);
       programarPollingEstado(7000);
     });
 
@@ -779,19 +806,43 @@
       return mapaTilde[dServidor] || dServidor || dias[new Date().getDay()];
     }
 
-    async function cargarCartaInicial() {
+    // Filtra los platos de la carta según la jornada activa configurada por el administrador
+    function filtrarMenuPorJornadaActiva(listaMenu, jornadaCfg) {
+      if (!Array.isArray(listaMenu)) return [];
+      const turno = String(jornadaCfg?.turnoDestacado || '').toUpperCase();
+      const ejecDisp = Boolean(jornadaCfg?.ejecutivoDisponible);
+      // Si están ambos habilitados (modo AMBOS), se muestran todos los platos disponibles
+      if (ejecDisp && turno === 'EJECUTIVO') {
+        return listaMenu.filter(p => {
+          const j = String(p.jornada || 'TODO EL DIA').toUpperCase();
+          // En modo AUTO de día ocultamos platos exclusivos de NOCHE solo si ejecutivo está activo por horario estricto;
+          // pero respetamos platos TODO EL DIA y DIA. Si todos los platos son NOCHE + TODO EL DIA, en AMBOS se ven todos.
+          return j !== 'SOLO_OCULTO';
+        });
+      }
+      if (!ejecDisp && turno === 'NOCHE') {
+        return listaMenu.filter(p => String(p.jornada || 'TODO EL DIA').toUpperCase() !== 'DIA');
+      }
+      return listaMenu;
+    }
+
+    async function cargarCartaInicial(silencioso = false) {
       try {
         const res = await apiPost({ action: 'init_cliente', mesa: mesaActual, deviceId }, 18000);
         if (res.estado !== 'exito') throw new Error(res.mensaje);
+
+        ultimaRecargaCatalogoTs = Date.now();
         configApp = res.config || {};
-        menuData = res.menu || [];
+        menuData = filtrarMenuPorJornadaActiva(res.menu || [], configApp.jornada);
         ejecutivoData = res.ejecutivo || [];
         adicionesData = res.adiciones || [];
         juegosData = res.entretenimiento || { ruleta: [], trivia: [] };
         listaMesasDisponibles = res.listaMesas || [];
-        mesaInfoServidor = res.mesaInfo || {};
 
-        // Si este dispositivo ya tenía un cupón registrado en Google Sheets, sincronizar su estado real (ACTIVO o CANJEADO)
+        if (Date.now() > lockEnvioAlertaHasta) {
+          mesaInfoServidor = res.mesaInfo || {};
+        }
+
         if (res.cuponExistente) {
           cuponDispositivo = res.cuponExistente;
           localStorage.setItem('cys_cupon_unico', JSON.stringify(cuponDispositivo));
@@ -806,12 +857,14 @@
           document.getElementById('tabBtnJuegos').style.display = 'none';
           document.getElementById('navTabsBar').style.gridTemplateColumns = '1fr';
         } else {
+          document.getElementById('tabBtnJuegos').style.display = 'flex';
+          document.getElementById('navTabsBar').style.gridTemplateColumns = '1fr 1fr';
           document.getElementById('uiTituloRuleta').innerText = configApp.tituloRuleta || 'Ruleta Show entre Amigos';
           document.getElementById('uiSubRuleta').innerText = configApp.subtituloRuleta || '¡Gira la ruleta con tu grupo mientras llega tu pedido!';
           document.getElementById('uiTituloTrivia').innerText = configApp.tituloTrivia || 'Trivia del Buen Paladar';
           renderTarjetaPromoRedes();
-          dibujarRuletaCanvas();
-          mostrarTrivia();
+          if (!girandoRuleta) dibujarRuletaCanvas();
+          if (!silencioso) mostrarTrivia();
         }
 
         const heroEjec = document.getElementById('ejecutivoHero');
@@ -823,24 +876,32 @@
           document.getElementById('uiPrecioEjec').innerText = configApp.precioEjecutivoCarta || '';
           document.getElementById('uiTituloEjec').innerText = configApp.tituloEjecutivo || 'Almuerzo Ejecutivo del Día';
           document.getElementById('uiIncluyeEjec').innerText = configApp.incluyeEjecutivo || '';
-        } else heroEjec.style.display = 'none';
+        } else {
+          heroEjec.style.display = 'none';
+        }
 
         document.getElementById('fullLoader').style.display = 'none';
 
-        if (!mesaActual) {
+        if (!mesaActual && !silencioso) {
           abrirSelectorMesa(true);
-        } else {
+        } else if (mesaActual) {
           localStorage.setItem('cys_mesa', mesaActual);
           document.getElementById('uiMesaPill').innerText = 'MESA ' + mesaActual;
           alertaConfirmadaPorServidor = tieneLlamadoActivo();
           actualizarUIEstadoMesero(false);
         }
 
+        // Si la categoría que el cliente estaba viendo quedó vacía tras desmarcar platos, regresar a TODAS
+        const catsDisponibles = ['TODAS', ...new Set(menuData.map(p => p.tipo)), ...(adicionesData.length ? ['Adiciones'] : [])];
+        if (!catsDisponibles.includes(categoriaActiva)) categoriaActiva = 'TODAS';
+
         construirCategorias();
         renderDestacados();
         renderMenu();
       } catch (e) {
-        document.getElementById('loaderMsg').innerHTML = 'Sin conexión al servidor.<br><br><button class="btn-gold-full tap-fx" style="max-width:220px;" onclick="location.reload()">Reintentar</button>';
+        if (!silencioso) {
+          document.getElementById('loaderMsg').innerHTML = 'Sin conexión al servidor.<br><br><button class="btn-gold-full tap-fx" style="max-width:220px;" onclick="location.reload()">Reintentar</button>';
+        }
       }
     }
 
@@ -856,11 +917,15 @@
       return pasos;
     }
 
-    function registrarClicRedPromo(key, url) {
+    function registrarClicRedPromo(idxPaso) {
+      const promo = configApp.promoRedes || {};
+      const pasos = obtenerPasosRequeridosPromo(promo);
+      const p = pasos[idxPaso];
+      if (!p) return;
       feedbackVibra(20);
-      pasosPromoCumplidos[key] = true;
+      pasosPromoCumplidos[p.key] = true;
       localStorage.setItem('cys_promo_steps', JSON.stringify(pasosPromoCumplidos));
-      window.open(url, '_blank', 'noopener');
+      window.open(p.url, '_blank', 'noopener');
       setTimeout(() => renderTarjetaPromoRedes(), 350);
     }
 
@@ -888,11 +953,11 @@
         ? (cuponDispositivo.estado === 'CANJEADO' ? '✓ Redimido' : '🎟️ Cupón Activo')
         : `${completados}/${pasos.length} completados`;
 
-      document.getElementById('uiPromoBotones').innerHTML = pasos.map(p => {
+      document.getElementById('uiPromoBotones').innerHTML = pasos.map((p, idx) => {
         const hecho = !!pasosPromoCumplidos[p.key] || !!cuponDispositivo;
         return `
-          <button type="button" class="social-action-link tap-fx ${p.full ? 'maps' : ''} ${hecho ? 'done' : ''}" onclick="registrarClicRedPromo('${p.key}', '${p.url.replace(/'/g, "\\'")}')">
-            <span>${p.label}</span>
+          <button type="button" class="social-action-link tap-fx ${p.full ? 'maps' : ''} ${hecho ? 'done' : ''}" onclick="registrarClicRedPromo(${idx})">
+            <span>${escHtml(p.label)}</span>
             <span class="step-check-pill">${hecho ? '✓ Listo' : 'Ir ↗'}</span>
           </button>`;
       }).join('');
@@ -905,11 +970,11 @@
             <div style="font-size:10.5px;font-weight:800;color:${yaUsado ? '#9CA3AF' : '#34D399'};letter-spacing:1px;">
               ${yaUsado ? '🔒 CUPÓN YA UTILIZADO EN CAJA' : '✅ CUPÓN ÚNICO DE 10% ACTIVADO'}
             </div>
-            <div class="coupon-code-big" style="${yaUsado ? 'text-decoration:line-through;color:#9CA3AF;' : ''}">${cuponDispositivo.codigo}</div>
+            <div class="coupon-code-big" style="${yaUsado ? 'text-decoration:line-through;color:#9CA3AF;' : ''}">${escHtml(cuponDispositivo.codigo)}</div>
             <div style="font-size:11.5px;color:var(--silver);line-height:1.4;">
               ${yaUsado
                 ? 'Este beneficio es válido una sola vez por persona/dispositivo y ya fue redimido. ¡Gracias por visitarnos!'
-                : `Titular: <strong>${cuponDispositivo.nombre || 'Cliente'}</strong> · Muestra este código y tus perfiles seguidos en Caja al pagar.`}
+                : `Titular: <strong>${escHtml(cuponDispositivo.nombre || 'Cliente')}</strong> · Muestra este código y tus perfiles seguidos en Caja al pagar.`}
             </div>
           </div>`;
       } else {
@@ -990,6 +1055,16 @@
       return m ? Number(m[1]) : 0;
     }
 
+    function setBotonesMeseroOcupados(ocupado) {
+      peticionMeseroEnVuelo = ocupado;
+      const bMain = document.getElementById('btnWaiterFloat');
+      const bCan1 = document.getElementById('btnWaiterCancelFloat');
+      const bCan2 = document.getElementById('btnBannerCancel');
+      if (bMain) bMain.disabled = ocupado;
+      if (bCan1) bCan1.disabled = ocupado;
+      if (bCan2) bCan2.disabled = ocupado;
+    }
+
     function actualizarUIEstadoMesero(permitirAvisoAtendido = true) {
       const banner = document.getElementById('waiterLiveBanner');
       const btn = document.getElementById('btnWaiterFloat');
@@ -1033,11 +1108,11 @@
     }
 
     async function cancelarLlamadoMeseroCliente() {
-      if (!mesaActual || !tieneLlamadoActivo()) return;
+      if (!mesaActual || !tieneLlamadoActivo() || peticionMeseroEnVuelo) return;
       feedbackVibra(25);
       playTone(420, 0.08);
+      setBotonesMeseroOcupados(true);
 
-      // Bloqueamos polling en tránsito y apagamos visualmente de inmediato
       lockEnvioAlertaHasta = Date.now() + 8000;
       alertaConfirmadaPorServidor = false;
       mesaInfoServidor.alerta = '';
@@ -1054,10 +1129,13 @@
         }
       } catch (e) {
         showToast('Se canceló en pantalla; verificando señal...');
+      } finally {
+        setBotonesMeseroOcupados(false);
       }
     }
 
     function accionBotonFlotanteMesero() {
+      if (peticionMeseroEnVuelo) return;
       feedbackVibra(25);
       playTone(640, 0.05);
       if (!mesaActual) return abrirSelectorMesa(true);
@@ -1076,7 +1154,7 @@
       if (!mesaActual) return abrirSelectorMesa(true);
       document.getElementById('modalMeseroContent').innerHTML = `
         <div class="sheet-handle"></div>
-        <span class="mkt-badge">ATENCIÓN EN MESA ${mesaActual}</span>
+        <span class="mkt-badge">ATENCIÓN EN MESA ${escHtml(mesaActual)}</span>
         <h3 style="font-family:'Cormorant Garamond',serif; font-size:26px; margin:8px 0 6px;">¿En qué te podemos atender?</h3>
         <p style="font-size:12.5px; color:var(--silver-muted); margin:0 0 12px;">Toca una opción para avisar de inmediato a tu mesero:</p>
 
@@ -1095,9 +1173,11 @@
     }
 
     async function enviarLlamadoMesero(motivo) {
+      if (peticionMeseroEnVuelo) return;
       feedbackVibra([30, 40, 30]);
       playTone(784, 0.1, 'triangle', 0.18);
       cerrarModal('modalMesero');
+      setBotonesMeseroOcupados(true);
 
       lockEnvioAlertaHasta = Date.now() + 8000;
       alertaConfirmadaPorServidor = false;
@@ -1129,14 +1209,18 @@
         mesaInfoServidor.alerta = '';
         actualizarUIEstadoMesero(false);
         showToast('Señal débil. Toca nuevamente para llamar al mesero.');
+      } finally {
+        setBotonesMeseroOcupados(false);
       }
     }
 
     async function enviarRecordatorioPrioritario() {
+      if (peticionMeseroEnVuelo) return;
       ultimoRecordatorioTs = Date.now();
       lockEnvioAlertaHasta = Date.now() + 8000;
       feedbackVibra([40, 50, 40]);
       playTone(988, 0.12, 'triangle', 0.2);
+      setBotonesMeseroOcupados(true);
 
       try {
         const res = await apiPost({
@@ -1155,6 +1239,8 @@
         }
       } catch (e) {
         showToast('Señal débil al enviar recordatorio.');
+      } finally {
+        setBotonesMeseroOcupados(false);
       }
     }
 
@@ -1162,9 +1248,10 @@
       if (syncEnCurso || !mesaActual || Date.now() < lockEnvioAlertaHasta) return;
       syncEnCurso = true;
       const inicioPeticion = Date.now();
+      const mesaConsultada = mesaActual;
       try {
-        const res = await apiPost({ action: 'estado_mesa', mesa: mesaActual, deviceId }, 9000);
-        if (inicioPeticion < lockEnvioAlertaHasta || Date.now() < lockEnvioAlertaHasta) return;
+        const res = await apiPost({ action: 'estado_mesa', mesa: mesaConsultada, deviceId }, 9000);
+        if (mesaConsultada !== mesaActual || inicioPeticion < lockEnvioAlertaHasta || Date.now() < lockEnvioAlertaHasta) return;
         if (res.estado === 'exito' && res.mesaInfo) {
           mesaInfoServidor = res.mesaInfo;
           if (tieneLlamadoActivo()) alertaConfirmadaPorServidor = true;
@@ -1186,9 +1273,9 @@
         <h3 style="font-family:'Cormorant Garamond',serif; font-size:25px; margin:0 0 6px;">¿En qué mesa te encuentras?</h3>
         <p style="font-size:12px; color:var(--silver-muted); margin:0 0 12px;">Selecciona tu mesa para poder llamar al mesero:</p>
         <div style="max-height:52vh; overflow-y:auto;">
-          ${items.map(m => `
-            <div class="opt-choice tap-fx" style="${String(m.numero) === String(mesaActual) ? 'border-color:var(--gold-bright);background:rgba(212,168,67,0.16);' : ''}" onclick="seleccionarMesaManual('${m.numero}')">
-              <span><strong>Mesa ${m.numero}</strong> · <small style="color:var(--silver-muted);">${m.zona}</small></span>
+          ${items.map((m, idx) => `
+            <div class="opt-choice tap-fx" style="${String(m.numero) === String(mesaActual) ? 'border-color:var(--gold-bright);background:rgba(212,168,67,0.16);' : ''}" data-mesa="${escHtml(m.numero)}" onclick="seleccionarMesaManual(this.getAttribute('data-mesa'))">
+              <span><strong>Mesa ${escHtml(m.numero)}</strong> · <small style="color:var(--silver-muted);">${escHtml(m.zona)}</small></span>
               <span style="color:var(--gold-bright);font-weight:800;">Elegir →</span>
             </div>`).join('')}
         </div>
@@ -1199,13 +1286,15 @@
 
     function seleccionarMesaManual(num) {
       feedbackVibra(20);
-      mesaActual = String(num);
+      mesaActual = String(num || '').trim();
+      if (!mesaActual) return;
       localStorage.setItem('cys_mesa', mesaActual);
       const url = new URL(window.location.href);
       url.searchParams.set('mesa', mesaActual);
       window.history.replaceState({}, '', url.toString());
       document.getElementById('uiMesaPill').innerText = 'MESA ' + mesaActual;
       alertaConfirmadaPorServidor = false;
+      lockEnvioAlertaHasta = 0;
       mesaInfoServidor = { numero: mesaActual, alerta: '' };
       cerrarModal('modalMesaSel');
       actualizarUIEstadoMesero(false);
@@ -1220,7 +1309,7 @@
       const cats = ['TODAS', ...new Set(menuData.map(p => p.tipo))];
       if (adicionesData.length > 0) cats.push('Adiciones');
       document.getElementById('catPills').innerHTML = cats.map(c =>
-        `<button class="cat-pill tap-fx ${c === categoriaActiva ? 'active' : ''}" onclick="filtrarCategoria('${c.replace(/'/g, "\\'")}')">${c}</button>`
+        `<button class="cat-pill tap-fx ${c === categoriaActiva ? 'active' : ''}" data-cat="${escHtml(c)}" onclick="filtrarCategoria(this.getAttribute('data-cat'))">${escHtml(c)}</button>`
       ).join('');
     }
     function filtrarCategoria(cat) { feedbackVibra(12); categoriaActiva = cat; construirCategorias(); renderMenu(); }
@@ -1230,15 +1319,15 @@
       if (!dest.length) { wrap.style.display = 'none'; return; }
       wrap.style.display = 'block';
       document.getElementById('featuredList').innerHTML = dest.map(p => `
-        <div class="featured-card tap-fx" onclick="abrirDetallePlato('${p.id}')">
+        <div class="featured-card tap-fx" data-id="${escHtml(p.id)}" onclick="abrirDetallePlato(this.getAttribute('data-id'))">
           ${renderImgSegura(p.imagen, p.nombre, 'width:100%;height:100%;object-fit:cover;')}
           <div class="featured-overlay">
             <div>${renderEtiquetaSegura(p.etiqueta) || '<span class="mkt-badge">★ RECOMENDADO</span>'}</div>
             <div>
-              <h3 style="margin:0 0 4px; font-size:16px; text-shadow:0 2px 8px #000;">${p.nombre}</h3>
+              <h3 style="margin:0 0 4px; font-size:16px; text-shadow:0 2px 8px #000;">${escHtml(p.nombre)}</h3>
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <span style="font-size:11px; color:var(--gold-bright); font-weight:700;">Ver detalles →</span>
-                <span class="neuro-price">${p.precioCarta > 0 ? p.precioCarta : ''}</span>
+                <span class="neuro-price">${p.precioCarta > 0 ? escHtml(p.precioCarta) : ''}</span>
               </div>
             </div>
           </div>
@@ -1253,15 +1342,15 @@
 
     function htmlTarjetaPlato(p) {
       return `
-        <div class="dish-card tap-fx ${p.destacado || p.etiqueta ? 'highlight-frame' : ''}" onclick="abrirDetallePlato('${p.id}')">
+        <div class="dish-card tap-fx ${p.destacado || p.etiqueta ? 'highlight-frame' : ''}" data-id="${escHtml(p.id)}" onclick="abrirDetallePlato(this.getAttribute('data-id'))">
           <div class="dish-body">
             <div>
               ${renderEtiquetaSegura(p.etiqueta)}
-              <h4 class="dish-title">${p.nombre}</h4>
-              <p class="dish-desc">${p.descripcion}</p>
+              <h4 class="dish-title">${escHtml(p.nombre)}</h4>
+              <p class="dish-desc">${escHtml(p.descripcion)}</p>
             </div>
             <div style="display:flex; align-items:center; justify-content:space-between;">
-              <span class="neuro-price">${p.precioCarta > 0 ? p.precioCarta : ''}</span>
+              <span class="neuro-price">${p.precioCarta > 0 ? escHtml(p.precioCarta) : ''}</span>
               <span style="font-size:11px; color:var(--gold); font-weight:700;">Ver opciones ›</span>
             </div>
           </div>
@@ -1296,7 +1385,7 @@
                 <div class="cat-page-col ${paginasAd.length > 1 ? 'has-more' : ''}">
                   ${pag.map(a => `
                     <div class="dish-card tap-fx" onclick="accionBotonFlotanteMesero()">
-                      <div class="dish-body"><div><h4 class="dish-title">${a.nombre}</h4><p class="dish-desc">Pídela a tu mesero para acompañar tu plato.</p></div><span class="neuro-price">+${a.precioCarta}</span></div>
+                      <div class="dish-body"><div><h4 class="dish-title">${escHtml(a.nombre)}</h4><p class="dish-desc">Pídela a tu mesero para acompañar tu plato.</p></div><span class="neuro-price">+${escHtml(a.precioCarta)}</span></div>
                       <div class="dish-media"><div class="img-fallback">➕</div></div>
                     </div>`).join('')}
                 </div>`).join('')}
@@ -1321,7 +1410,7 @@
         cont.innerHTML = `
           <div class="status-card" style="text-align:center;padding:26px 16px;">
             <div style="font-size:32px;margin-bottom:8px;">🔍</div>
-            <div style="font-weight:700;margin-bottom:6px;">No encontramos "${qRaw}"</div>
+            <div style="font-weight:700;margin-bottom:6px;">No encontramos "${escHtml(qRaw)}"</div>
             <div style="font-size:12px;color:var(--silver-muted);margin-bottom:12px;">Prueba con otra palabra o explora todas las secciones.</div>
             <button class="btn-gold-full tap-fx" style="max-width:220px;margin:0 auto;" onclick="limpiarBusqueda()">Ver toda la carta</button>
           </div>`;
@@ -1333,13 +1422,13 @@
         return `
           <section class="cat-section-box">
             <div class="cat-header-row">
-              <h3 class="cat-block-title">✦ ${cat}</h3>
+              <h3 class="cat-block-title">✦ ${escHtml(cat)}</h3>
               <span class="cat-count-badge">${itemsCat.length} plato${itemsCat.length === 1 ? '' : 's'}${multi ? ' · Desliza →' : ''}</span>
             </div>
             <div class="cat-pages-track">
               ${paginas.map(pag => `<div class="cat-page-col ${multi ? 'has-more' : ''}">${pag.map(p => htmlTarjetaPlato(p)).join('')}</div>`).join('')}
             </div>
-            ${multi ? `<div class="page-dots-row">⇄ Desliza a la izquierda para ver más de ${cat} (${paginas.length} páginas)</div>` : ''}
+            ${multi ? `<div class="page-dots-row">⇄ Desliza a la izquierda para ver más de ${escHtml(cat)} (${paginas.length} páginas)</div>` : ''}
           </section>`;
       }).join('');
 
@@ -1348,7 +1437,7 @@
           <section class="cat-section-box">
             <div class="cat-header-row"><h3 class="cat-block-title">➕ Adiciones encontradas</h3><span class="cat-count-badge">${adsCoincidentes.length}</span></div>
             <div class="cat-page-col">
-              ${adsCoincidentes.map(a => `<div class="dish-card tap-fx" onclick="accionBotonFlotanteMesero()"><div class="dish-body"><div><h4 class="dish-title">${a.nombre}</h4></div><span class="neuro-price">+${a.precioCarta}</span></div><div class="dish-media"><div class="img-fallback">➕</div></div></div>`).join('')}
+              ${adsCoincidentes.map(a => `<div class="dish-card tap-fx" onclick="accionBotonFlotanteMesero()"><div class="dish-body"><div><h4 class="dish-title">${escHtml(a.nombre)}</h4></div><span class="neuro-price">+${escHtml(a.precioCarta)}</span></div><div class="dish-media"><div class="img-fallback">➕</div></div></div>`).join('')}
             </div>
           </section>`;
       }
@@ -1366,22 +1455,22 @@
 
       document.getElementById('modalDetalleContent').innerHTML = `
         <div class="sheet-handle"></div>
-        ${esUrlImagenValida(p.imagen) ? `<img src="${p.imagen.replace(/"/g,'&quot;')}" referrerpolicy="no-referrer" onerror="this.remove()" style="width:100%;height:190px;object-fit:cover;border-radius:16px;margin-bottom:14px;border:1px solid var(--silver-border);" />` : ''}
+        ${esUrlImagenValida(p.imagen) ? `<img src="${escHtml(p.imagen)}" referrerpolicy="no-referrer" onerror="this.remove()" style="width:100%;height:190px;object-fit:cover;border-radius:16px;margin-bottom:14px;border:1px solid var(--silver-border);" />` : ''}
         ${renderEtiquetaSegura(p.etiqueta)}
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-          <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;margin:0;">${p.nombre}</h3>
-          <span class="neuro-price" style="font-size:30px;">${p.precioCarta > 0 ? p.precioCarta : ''}</span>
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;margin:0;">${escHtml(p.nombre)}</h3>
+          <span class="neuro-price" style="font-size:30px;">${p.precioCarta > 0 ? escHtml(p.precioCarta) : ''}</span>
         </div>
-        <p style="font-size:13.5px;color:var(--silver);line-height:1.5;margin:8px 0 14px;">${p.descripcion}</p>
+        <p style="font-size:13.5px;color:var(--silver);line-height:1.5;margin:8px 0 14px;">${escHtml(p.descripcion)}</p>
         ${variantes.length ? variantes.map(v => `
           <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--silver-border);">
-            <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);text-transform:uppercase;margin-bottom:7px;">✦ ${v.titulo} (Elige con tu mesero)</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">${v.valores.map(val => `<span style="background:var(--surface-elevated);border:1px solid var(--silver-border);padding:6px 11px;border-radius:99px;font-size:12px;">${val}</span>`).join('')}</div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);text-transform:uppercase;margin-bottom:7px;">✦ ${escHtml(v.titulo)} (Elige con tu mesero)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">${v.valores.map(val => `<span style="background:var(--surface-elevated);border:1px solid var(--silver-border);padding:6px 11px;border-radius:99px;font-size:12px;">${escHtml(val)}</span>`).join('')}</div>
           </div>`).join('') : ''}
         ${adsSugeridas.length ? `
           <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--silver-border);">
             <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);text-transform:uppercase;margin-bottom:7px;">🔥 Adiciones recomendadas</div>
-            ${adsSugeridas.slice(0, 5).map(a => `<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;color:var(--silver);"><span>+ ${a.nombre}</span><strong style="color:var(--gold-bright);">+${a.precioCarta}</strong></div>`).join('')}
+            ${adsSugeridas.slice(0, 5).map(a => `<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;color:var(--silver);"><span>+ ${escHtml(a.nombre)}</span><strong style="color:var(--gold-bright);">+${escHtml(a.precioCarta)}</strong></div>`).join('')}
           </div>` : ''}
         <button class="btn-gold-full tap-fx" onclick="cerrarModal('modalDetalle');accionBotonFlotanteMesero();">🛎️ ¡LO QUIERO! LLAMAR AL MESERO</button>
         <button class="btn-silver-outline tap-fx" onclick="cerrarModal('modalDetalle')">Seguir viendo la carta</button>
@@ -1395,16 +1484,16 @@
       const diaHoyTexto = obtenerNombreDiaHoyTexto();
       document.getElementById('modalDetalleContent').innerHTML = `
         <div class="sheet-handle"></div>
-        <span class="mkt-badge">MENÚ DE HOY · ${diaHoyTexto}</span>
+        <span class="mkt-badge">MENÚ DE HOY · ${escHtml(diaHoyTexto)}</span>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-          <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;margin:0;">${configApp.tituloEjecutivo || 'Ejecutivo del Día'}</h3>
-          <span class="neuro-price" style="font-size:30px;">${configApp.precioEjecutivoCarta || ''}</span>
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;margin:0;">${escHtml(configApp.tituloEjecutivo || 'Ejecutivo del Día')}</h3>
+          <span class="neuro-price" style="font-size:30px;">${escHtml(configApp.precioEjecutivoCarta || '')}</span>
         </div>
-        <p style="font-size:12.5px;color:var(--silver-muted);margin:6px 0 12px;">${configApp.incluyeEjecutivo || ''}</p>
+        <p style="font-size:12.5px;color:var(--silver-muted);margin:6px 0 12px;">${escHtml(configApp.incluyeEjecutivo || '')}</p>
         ${grupos.map(g => `
           <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--silver-border);">
-            <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);margin-bottom:7px;">${g.paso}</div>
-            ${g.items.map(it => `<div style="display:flex;justify-content:space-between;padding:6px 10px;background:var(--surface-elevated);border-radius:9px;margin-bottom:5px;font-size:12.5px;"><span>• ${it.opcion}</span>${it.extraCarta > 0 ? `<strong style="color:var(--gold-bright);">+${it.extraCarta}</strong>` : ''}</div>`).join('')}
+            <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);margin-bottom:7px;">${escHtml(g.paso)}</div>
+            ${g.items.map(it => `<div style="display:flex;justify-content:space-between;padding:6px 10px;background:var(--surface-elevated);border-radius:9px;margin-bottom:5px;font-size:12.5px;"><span>• ${escHtml(it.opcion)}</span>${it.extraCarta > 0 ? `<strong style="color:var(--gold-bright);">+${escHtml(it.extraCarta)}</strong>` : ''}</div>`).join('')}
           </div>`).join('')}
         <button class="btn-gold-full tap-fx" onclick="cerrarModal('modalDetalle');accionBotonFlotanteMesero();">🛎️ LLAMAR AL MESERO PARA ORDENAR</button>
       `;
@@ -1412,7 +1501,7 @@
     }
 
     // =====================================================================
-    // RULETA RECREATIVA + TRIVIA
+    // RULETA RECREATIVA + TRIVIA (CON ESCAPADO SEGURO)
     // =====================================================================
     function inicializarBombillosLED() {
       const ring = document.getElementById('ledRing');
@@ -1558,16 +1647,25 @@
       const item = lista[idxTrivia % lista.length];
       document.getElementById('triviaPregunta').innerText = item.texto;
       document.getElementById('triviaFeedback').innerText = '';
-      document.getElementById('triviaOpciones').innerHTML = item.opciones.map((op, i) => `
-        <div class="trivia-option tap-fx" id="trOpt_${i}" onclick="responderTrivia(${i}, '${op.replace(/'/g,"\\'")}', '${item.respuestaCorrecta.replace(/'/g,"\\'")}')">
-          <span>${op}</span><span>○</span>
+      document.getElementById('triviaOpciones').innerHTML = (item.opciones || []).map((op, i) => `
+        <div class="trivia-option tap-fx" id="trOpt_${i}" onclick="responderTrivia(${i})">
+          <span>${escHtml(op)}</span><span>○</span>
         </div>`).join('');
     }
 
-    function responderTrivia(idx, elegida, correcta) {
+    function responderTrivia(idx) {
       if (triviaRespondida) return;
+      const lista = juegosData.trivia || [];
+      const item = lista[idxTrivia % lista.length];
+      if (!item) return;
+
+      const elegida = String((item.opciones || [])[idx] || '').trim();
+      const correcta = String(item.respuestaCorrecta || '').trim();
       triviaRespondida = true;
+
       const el = document.getElementById('trOpt_' + idx);
+      if (!el) return;
+
       if (elegida === correcta) {
         rachaTrivia++; feedbackVibra([25, 40, 25]); playTone(784, 0.15, 'triangle', 0.18);
         el.classList.add('correct'); el.querySelector('span:last-child').innerText = '✓';
