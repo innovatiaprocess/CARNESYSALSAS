@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="4.2.0" />
+  <meta name="app-version" content="4.3.0" />
   <title>Carnes & Salsas — Carta Oficial</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,7 +37,7 @@
       color: var(--ivory);
       font-family: 'Plus Jakarta Sans', sans-serif;
       min-height: 100vh;
-      padding-bottom: 152px;
+      padding-bottom: 156px;
       overflow-x: hidden;
     }
 
@@ -52,50 +52,30 @@
 
     .app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; }
 
-    /* 1. BARRA SUPERIOR FIJA SIEMPRE VISIBLE (NOMBRE + MESA) */
+    /* Barra superior fija siempre visible */
     .fixed-brand-bar {
-      position: sticky;
-      top: 0;
-      z-index: 150;
-      padding: 11px 16px;
-      background: rgba(12, 10, 8, 0.96);
-      backdrop-filter: blur(16px);
+      position: sticky; top: 0; z-index: 150; padding: 11px 16px;
+      background: rgba(12, 10, 8, 0.96); backdrop-filter: blur(16px);
       border-bottom: 1px solid rgba(212, 168, 67, 0.34);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
       box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65);
     }
     .brand-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 25px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      margin: 0;
-      line-height: 1.05;
+      font-family: 'Cormorant Garamond', serif; font-size: 25px; font-weight: 700;
+      letter-spacing: 1.5px; margin: 0; line-height: 1.05;
       background: linear-gradient(135deg, #FFF9ED 10%, #FFE082 52%, #D4A843 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .mesa-pill {
       background: linear-gradient(145deg, #27201A, #181310);
-      border: 1.5px solid var(--gold-bright);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      letter-spacing: 0.9px;
-      white-space: nowrap;
-      cursor: pointer;
+      border: 1.5px solid var(--gold-bright); padding: 7px 14px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; color: var(--gold-bright);
+      letter-spacing: 0.9px; white-space: nowrap; cursor: pointer;
       box-shadow: 0 0 14px rgba(212,168,67,0.28);
     }
 
-    /* Sub-encabezado informativo que sí se desplaza suavemente */
     .sub-hero-header {
-      padding: 10px 16px 12px;
-      border-bottom: 1px solid var(--silver-border);
+      padding: 10px 16px 12px; border-bottom: 1px solid var(--silver-border);
       background: linear-gradient(180deg, rgba(32,24,18,0.85) 0%, rgba(8,7,6,0.4) 100%);
     }
     .brand-sub { font-size: 9.5px; letter-spacing: 1.4px; color: var(--silver-muted); text-transform: uppercase; line-height: 1.35; }
@@ -110,18 +90,12 @@
       padding: 3px 9px; border-radius: 99px; font-weight: 700;
     }
 
-    /* Banner persistente en vivo cuando el mesero fue notificado */
+    /* Banner persistente en vivo con botón Cancelar */
     .waiter-live-banner {
-      display: none;
-      margin: 12px 16px 6px;
-      padding: 12px 14px;
-      border-radius: 16px;
+      display: none; margin: 12px 16px 6px; padding: 12px 14px; border-radius: 16px;
       background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(15,23,42,0.94));
-      border: 1px solid #34D399;
-      box-shadow: 0 0 24px rgba(16,185,129,0.25);
-      align-items: center;
-      gap: 12px;
-      animation: pulseBorderEmerald 2s infinite;
+      border: 1px solid #34D399; box-shadow: 0 0 24px rgba(16,185,129,0.25);
+      align-items: center; gap: 11px; animation: pulseBorderEmerald 2s infinite;
     }
     .waiter-live-banner.urgent {
       background: linear-gradient(135deg, rgba(245,158,11,0.24), rgba(30,20,12,0.95));
@@ -132,9 +106,7 @@
       0%, 100% { box-shadow: 0 0 12px rgba(16,185,129,0.22); }
       50% { box-shadow: 0 0 26px rgba(16,185,129,0.48); }
     }
-    .radar-dot {
-      width: 13px; height: 13px; border-radius: 50%; background: #34D399; flex-shrink: 0; position: relative;
-    }
+    .radar-dot { width: 12px; height: 12px; border-radius: 50%; background: #34D399; flex-shrink: 0; position: relative; }
     .waiter-live-banner.urgent .radar-dot { background: #FBBF24; }
     .radar-dot::after {
       content: ''; position: absolute; inset: -6px; border-radius: 50%;
@@ -142,16 +114,16 @@
     }
     .waiter-live-banner.urgent .radar-dot::after { color: #FBBF24; }
     @keyframes pingRadar { 0% { transform: scale(0.7); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
+    .btn-banner-cancel {
+      background: rgba(239,68,68,0.2); border: 1px solid rgba(248,113,113,0.65);
+      color: #FECACA; font-size: 11px; font-weight: 800; padding: 6px 10px;
+      border-radius: 10px; cursor: pointer; white-space: nowrap;
+    }
 
-    /* Buscador y píldoras adheridos justo debajo del nombre y la mesa */
     .sticky-nav {
-      position: sticky;
-      top: 53px;
-      z-index: 120;
-      background: rgba(11,9,8,0.95);
-      backdrop-filter: blur(14px);
-      padding: 10px 0 11px;
-      border-bottom: 1px solid var(--silver-border);
+      position: sticky; top: 53px; z-index: 120;
+      background: rgba(11,9,8,0.95); backdrop-filter: blur(14px);
+      padding: 10px 0 11px; border-bottom: 1px solid var(--silver-border);
     }
     .search-box { margin: 0 16px 10px; position: relative; }
     .search-box input {
@@ -180,7 +152,6 @@
       box-shadow: 0 4px 15px var(--gold-glow);
     }
 
-    /* Ejecutivo del Día Actual (Sin ojitos) */
     .ejecutivo-hero {
       margin: 16px 16px 10px;
       background: linear-gradient(135deg, rgba(212,168,67,0.24) 0%, rgba(21,18,16,0.98) 55%, rgba(185,28,28,0.26) 100%);
@@ -218,84 +189,39 @@
       display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px;
     }
 
-    /* 4. SECCIONES CLARAMENTE DIVIDIDAS + CARRUSEL EN GRUPOS DE 4 TARJETAS */
+    /* Secciones divididas + páginas deslizables de 4 platos */
     .menu-container { padding: 6px 14px 10px; }
     .cat-section-box {
-      margin-bottom: 22px;
-      padding: 15px 12px 14px;
-      border-radius: 22px;
+      margin-bottom: 22px; padding: 15px 12px 14px; border-radius: 22px;
       background: linear-gradient(180deg, rgba(27,22,18,0.88) 0%, rgba(14,12,10,0.95) 100%);
       border: 1px solid rgba(212, 168, 67, 0.28);
-      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
-      position: relative;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55); position: relative;
     }
     .cat-section-box::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 22px; right: 22px; height: 2px;
+      content: ''; position: absolute; top: 0; left: 22px; right: 22px; height: 2px;
       background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
     }
     .cat-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding: 0 4px 9px;
-      border-bottom: 1px dashed rgba(212,168,67,0.28);
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding: 0 4px 9px; border-bottom: 1px dashed rgba(212,168,67,0.28);
     }
     .cat-block-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 24px;
-      color: var(--gold-bright);
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--gold-bright);
+      margin: 0; display: flex; align-items: center; gap: 8px;
     }
     .cat-count-badge {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 10.5px;
-      font-weight: 800;
-      color: var(--silver);
-      background: rgba(212,168,67,0.14);
-      border: 1px solid rgba(212,168,67,0.32);
-      padding: 4px 9px;
-      border-radius: 99px;
-      white-space: nowrap;
+      font-size: 10.5px; font-weight: 800; color: var(--silver);
+      background: rgba(212,168,67,0.14); border: 1px solid rgba(212,168,67,0.32);
+      padding: 4px 9px; border-radius: 99px; white-space: nowrap;
     }
-
-    /* Riel deslizable horizontal de páginas de 4 platos */
     .cat-pages-track {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-      padding-bottom: 4px;
+      display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+      scrollbar-width: none; padding-bottom: 4px;
     }
     .cat-pages-track::-webkit-scrollbar { display: none; }
-    .cat-page-col {
-      flex: 0 0 100%;
-      min-width: 100%;
-      scroll-snap-align: start;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .cat-page-col.has-more {
-      flex: 0 0 91%;
-      min-width: 91%;
-    }
-    .page-dots-row {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-      margin-top: 10px;
-      font-size: 10.5px;
-      color: var(--gold);
-      font-weight: 700;
-    }
+    .cat-page-col { flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; }
+    .cat-page-col.has-more { flex: 0 0 91%; min-width: 91%; }
+    .page-dots-row { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 10px; font-size: 10.5px; color: var(--gold); font-weight: 700; }
 
     .dish-card {
       display: flex; gap: 12px; justify-content: space-between;
@@ -323,17 +249,57 @@
     }
 
     /* =====================================================================
-       RULETA SHOW + TRIVIA + TARJETA 10% DESCUENTO REDES & GOOGLE MAPS
+       PROMO 10% DESCUENTO PRIMERO + CHECKLIST 3 PASOS + CUPÓN ÚNICO
        ===================================================================== */
+    .promo-vip-card {
+      margin: 14px 16px 8px; padding: 18px 16px; border-radius: 22px;
+      background: linear-gradient(135deg, rgba(212,168,67,0.26) 0%, rgba(25,18,14,0.98) 55%, rgba(16,185,129,0.20) 100%);
+      border: 1.5px solid var(--gold-bright);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65); position: relative; overflow: hidden;
+    }
+    .social-grid-btns {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 13px;
+    }
+    .social-action-link {
+      display: flex; align-items: center; justify-content: space-between; gap: 7px;
+      text-decoration: none; padding: 11px 12px; border-radius: 12px;
+      font-size: 12px; font-weight: 800; color: var(--ivory);
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,224,130,0.38);
+      cursor: pointer;
+    }
+    .social-action-link.maps {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: var(--onyx); border-color: transparent; grid-column: 1 / -1; font-size: 13px;
+    }
+    .social-action-link.done {
+      border-color: #34D399 !important;
+      background: rgba(16,185,129,0.22) !important;
+      color: #A7F3D0 !important;
+    }
+    .step-check-pill {
+      font-size: 10.5px; padding: 2px 7px; border-radius: 99px;
+      background: rgba(0,0,0,0.28); font-weight: 900;
+    }
+    .coupon-ticket-box {
+      margin-top: 14px; padding: 14px; border-radius: 15px;
+      background: rgba(8,7,6,0.85); border: 1.5px dashed var(--gold-bright);
+      text-align: center;
+    }
+    .coupon-code-big {
+      font-family: 'JetBrains Mono', monospace; font-size: 23px; font-weight: 800;
+      letter-spacing: 2.5px; color: var(--gold-bright); margin: 6px 0;
+    }
+
+    /* Ruleta Show + Nota Aclaratoria */
     .casino-stage {
-      margin: 12px 16px 18px; padding: 20px 14px 22px; border-radius: 24px;
+      margin: 10px 16px 18px; padding: 18px 14px 18px; border-radius: 24px;
       background: radial-gradient(circle at 50% 38%, rgba(212,168,67,0.28), rgba(18,14,12,0.98) 70%);
       border: 1.5px solid var(--gold);
       box-shadow: 0 14px 40px rgba(0,0,0,0.8), inset 0 0 30px rgba(212,168,67,0.12);
       text-align: center; position: relative; overflow: hidden;
     }
     .wheel-wrapper {
-      position: relative; width: 306px; height: 306px; margin: 10px auto 16px;
+      position: relative; width: 300px; height: 300px; margin: 8px auto 14px;
       display: flex; align-items: center; justify-content: center;
     }
     .led-ring {
@@ -353,7 +319,7 @@
     .casino-stage.spinning .led-bulb { animation-duration: 0.18s; }
     @keyframes ledBlink { 0% { opacity: 0.32; transform: var(--pos) scale(0.8); } 100% { opacity: 1; transform: var(--pos) scale(1.2); } }
 
-    #ruletaCanvas { width: 266px; height: 266px; border-radius: 50%; position: relative; z-index: 3; box-shadow: 0 0 18px rgba(0,0,0,0.85); }
+    #ruletaCanvas { width: 260px; height: 260px; border-radius: 50%; position: relative; z-index: 3; box-shadow: 0 0 18px rgba(0,0,0,0.85); }
     .wheel-pointer {
       position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 10;
       width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent;
@@ -362,56 +328,22 @@
     }
     .wheel-pointer.tick { transform: translateX(-50%) rotate(-14deg); }
     .wheel-center-cap {
-      position: absolute; width: 54px; height: 54px; border-radius: 50%; z-index: 8;
+      position: absolute; width: 52px; height: 52px; border-radius: 50%; z-index: 8;
       background: radial-gradient(circle at 30% 30%, #FFF7D6, #D4A843 60%, #6E4F0D 100%);
       border: 3px solid #FFF; box-shadow: 0 4px 14px rgba(0,0,0,0.8);
       display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer;
     }
     .btn-spin-mega {
-      width: 100%; padding: 15px; border-radius: 15px; border: none;
+      width: 100%; padding: 14px; border-radius: 15px; border: none;
       background: linear-gradient(135deg, #FFE89E 0%, #D4A843 50%, #B7791F 100%);
-      color: var(--onyx); font-weight: 900; font-size: 15px; letter-spacing: 1px;
+      color: var(--onyx); font-weight: 900; font-size: 14.5px; letter-spacing: 0.8px;
       cursor: pointer; box-shadow: 0 8px 25px rgba(212,168,67,0.45); text-transform: uppercase;
     }
     .btn-spin-mega:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    /* 8. Tarjeta VIP 10% Descuento Redes Sociales & Google Maps */
-    .promo-vip-card {
-      margin: 14px 16px 18px;
-      padding: 18px 16px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, rgba(212,168,67,0.24) 0%, rgba(25,18,14,0.98) 55%, rgba(16,185,129,0.18) 100%);
-      border: 1.5px solid var(--gold-bright);
-      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
-      position: relative;
-      overflow: hidden;
-    }
-    .social-grid-btns {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 9px;
-      margin-top: 13px;
-    }
-    .social-action-link {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      text-decoration: none;
-      padding: 11px 10px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ivory);
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,224,130,0.4);
-    }
-    .social-action-link.maps {
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      color: var(--onyx);
-      border-color: transparent;
-      grid-column: 1 / -1;
-      font-size: 13px;
+    .ruleta-disclaimer {
+      margin-top: 12px; padding: 8px 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      font-size: 10.8px; color: var(--silver-muted); line-height: 1.4;
     }
 
     .trivia-option {
@@ -423,17 +355,20 @@
     .trivia-option.correct { border-color: #34D399; background: rgba(16,185,129,0.22); color: #A7F3D0; }
     .trivia-option.wrong { border-color: #F87171; background: rgba(239,68,68,0.18); color: #FECACA; }
 
-    /* Dock Flotante Inferior */
+    /* Dock Flotante Inferior con Recordar + Cancelar */
     .bottom-dock {
       position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
       width: calc(100% - 24px); max-width: 456px; z-index: 200;
       display: flex; flex-direction: column; gap: 8px;
     }
+    .waiter-bar-row {
+      display: flex; gap: 7px; align-items: stretch;
+    }
     .floating-waiter-btn {
-      width: 100%; border: none; border-radius: 16px; padding: 13px 16px;
+      flex: 1; border: none; border-radius: 16px; padding: 13px 14px;
       background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      color: var(--onyx); font-weight: 800; font-size: 13.5px;
-      display: flex; justify-content: space-between; align-items: center;
+      color: var(--onyx); font-weight: 800; font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       cursor: pointer; box-shadow: 0 10px 28px rgba(212,168,67,0.38);
     }
     .floating-waiter-btn.notified {
@@ -444,6 +379,15 @@
       background: linear-gradient(135deg, #F59E0B, #B45309);
       color: #FFFFFF; box-shadow: 0 10px 28px rgba(245,158,11,0.45);
     }
+    .floating-cancel-btn {
+      display: none; border: 1.5px solid rgba(248,113,113,0.75);
+      background: rgba(127,29,29,0.92); color: #FEE2E2;
+      border-radius: 16px; padding: 0 13px; font-size: 12px; font-weight: 800;
+      cursor: pointer; align-items: center; justify-content: center; white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.6);
+    }
+    .floating-cancel-btn.show { display: flex; }
+
     .nav-tabs-bar {
       background: rgba(21,18,16,0.97); border: 1px solid var(--silver-border);
       border-radius: 16px; display: grid; grid-template-columns: 1fr 1fr;
@@ -478,10 +422,15 @@
       background: linear-gradient(135deg, var(--gold-bright), var(--gold));
       color: var(--onyx); font-weight: 800; font-size: 13.5px; cursor: pointer; margin-top: 12px;
     }
+    .btn-gold-full:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-silver-outline {
       width: 100%; padding: 12px; border-radius: 12px; background: transparent;
       border: 1px solid var(--silver-border); color: var(--silver);
       font-weight: 600; font-size: 12.5px; cursor: pointer; margin-top: 9px;
+    }
+    .input-luxury {
+      width: 100%; background: var(--surface-elevated); border: 1px solid var(--silver-border);
+      border-radius: 11px; padding: 11px 13px; color: var(--ivory); font-size: 13.5px; margin-top: 8px;
     }
     .opt-choice {
       display: flex; justify-content: space-between; align-items: center;
@@ -535,7 +484,7 @@
       <p id="loaderMsg" style="font-size:12px; color:var(--silver-muted); margin:0;">Preparando carta interactiva...</p>
     </div>
 
-    <!-- 1. BARRA FIJA PERMANENTE: NOMBRE + MESA -->
+    <!-- Barra fija permanente: Nombre + Mesa -->
     <div class="fixed-brand-bar">
       <h1 class="brand-title" id="uiBrandName">CARNES & SALSAS</h1>
       <div class="mesa-pill tap-fx" id="uiMesaPill" onclick="abrirSelectorMesa()">MESA —</div>
@@ -550,13 +499,14 @@
       </div>
     </header>
 
-    <!-- Estado persistente en tiempo real cuando se solicitó mesero -->
+    <!-- Banner persistente en vivo con opción de Cancelar si se equivocó -->
     <div class="waiter-live-banner" id="waiterLiveBanner">
       <div class="radar-dot"></div>
-      <div style="flex:1;">
-        <div style="font-size:13px; font-weight:800; color:#6EE7B7;" id="waiterBannerTitle">¡Mesero notificado! En camino a tu mesa</div>
-        <div style="font-size:11.5px; color:var(--silver);" id="waiterBannerSub">Permanecerá activo hasta que el mesero te atienda en la mesa.</div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:12.5px; font-weight:800; color:#6EE7B7;" id="waiterBannerTitle">¡Mesero notificado! En camino</div>
+        <div style="font-size:11px; color:var(--silver); margin-top:2px;" id="waiterBannerSub">Se apagará cuando el mesero te atienda.</div>
       </div>
+      <button type="button" class="btn-banner-cancel tap-fx" onclick="cancelarLlamadoMeseroCliente()">✕ Cancelar</button>
     </div>
 
     <!-- MÓDULO 1: VITRINA DE LA CARTA -->
@@ -570,7 +520,6 @@
         <div class="cat-pills" id="catPills"></div>
       </div>
 
-      <!-- 3. EJECUTIVO SOLO CON EL DÍA ACTUAL Y SIN OJITOS -->
       <div class="ejecutivo-hero tap-fx" id="ejecutivoHero" style="display:none;" onclick="abrirVitrinaEjecutivo()">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <span class="mkt-badge" id="uiHorarioEjec">EJECUTIVO DE HOY</span>
@@ -589,15 +538,32 @@
       <div class="menu-container" id="menuContainer"></div>
     </main>
 
-    <!-- MÓDULO 2: MESA VIVA (RULETA REAL + TRIVIA + PROMO 10% REDES/MAPS) -->
+    <!-- MÓDULO 2: PROMO 10% PRIMERO + RULETA RECREATIVA + TRIVIA -->
     <section id="viewJuegos" class="view-section">
-      <div class="section-heading">
-        <h2 id="uiTituloRuleta">Ruleta Show Carnes & Salsas</h2>
-        <span>Mesa Viva</span>
+
+      <!-- 1° PRIMERO: TARJETA PROMO 10% CON CHECKLIST DE LAS 3 REDES Y CUPÓN DE USO ÚNICO -->
+      <div class="promo-vip-card" id="promoRedesCard" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="mkt-badge">🎁 BENEFICIO ÚNICO POR CLIENTE</span>
+          <span style="font-size:11px; color:var(--gold-bright); font-weight:800;" id="uiPromoProgreso">0/3 pasos</span>
+        </div>
+        <h3 style="font-family:'Cormorant Garamond',serif; font-size:25px; margin:9px 0 5px; color:var(--gold-bright);" id="uiPromoTitulo">¡Llévate el 10% de Descuento!</h3>
+        <p style="font-size:12.5px; color:var(--ivory); line-height:1.46; margin:0;" id="uiPromoTexto"></p>
+
+        <div class="social-grid-btns" id="uiPromoBotones"></div>
+
+        <!-- Contenedor dinámico: Botón para reclamar o Cupón Único ya generado -->
+        <div id="uiPromoCuponArea"></div>
+      </div>
+
+      <!-- 2° RULETA RECREATIVA ENTRE AMIGOS CON NOTA ACLARATORIA -->
+      <div class="section-heading" style="padding-top:10px;">
+        <h2 id="uiTituloRuleta">Ruleta Show entre Amigos</h2>
+        <span>Juego en Mesa</span>
       </div>
 
       <div class="casino-stage" id="casinoStage">
-        <p style="font-size:12.5px; color:var(--silver); margin:0 0 6px;" id="uiSubRuleta">¡Gira la ruleta con tu mesa mientras llega tu pedido!</p>
+        <p style="font-size:12.5px; color:var(--silver); margin:0 0 6px;" id="uiSubRuleta">¡Gira la ruleta con tu grupo mientras llega tu pedido!</p>
 
         <div class="wheel-wrapper">
           <div class="led-ring" id="ledRing"></div>
@@ -607,18 +573,15 @@
         </div>
 
         <button id="btnSpinWheel" class="btn-spin-mega tap-fx" onclick="girarRuletaFisica()">
-          🎰 ¡GIRAR LA RULETA AHORA!
+          🎰 ¡GIRAR RULETA CON AMIGOS!
         </button>
+
+        <div class="ruleta-disclaimer">
+          🎲 <strong>Juego recreativo para disfrutar entre amigos:</strong> las dinámicas de esta ruleta son retos sociales para el grupo en la mesa y no comprometen obsequios, descuentos ni productos gratuitos por parte del restaurante.
+        </div>
       </div>
 
-      <!-- 8. TARJETA PROMOCIONAL 10% DESCUENTO REDES SOCIALES Y GOOGLE MAPS (EDITABLE EN SHEETS) -->
-      <div class="promo-vip-card" id="promoRedesCard" style="display:none;">
-        <span class="mkt-badge" id="uiPromoBadge">🎁 BENEFICIO EXCLUSIVO EN MESA</span>
-        <h3 style="font-family:'Cormorant Garamond',serif; font-size:24px; margin:9px 0 6px; color:var(--gold-bright);" id="uiPromoTitulo">¡Llévate el 10% de Descuento!</h3>
-        <p style="font-size:13px; color:var(--ivory); line-height:1.48; margin:0;" id="uiPromoTexto"></p>
-        <div class="social-grid-btns" id="uiPromoBotones"></div>
-      </div>
-
+      <!-- 3° TRIVIA GASTRONÓMICA -->
       <div class="status-card" id="triviaCard">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <h3 style="font-family:'Cormorant Garamond',serif; font-size:23px; margin:0; color:var(--gold-bright);" id="uiTituloTrivia">Trivia del Buen Paladar</h3>
@@ -631,16 +594,21 @@
       </div>
     </section>
 
-    <!-- DOCK FLOTANTE: BOTÓN LLAMAR / RECORDAR MESERO + 2 TABS -->
+    <!-- DOCK FLOTANTE: BOTÓN LLAMAR / RECORDAR + BOTÓN CANCELAR SI ESTÁ ACTIVO -->
     <div class="bottom-dock">
-      <button class="floating-waiter-btn tap-fx" id="btnWaiterFloat" onclick="accionBotonFlotanteMesero()">
-        <span id="btnWaiterLeft">🛎️ Llamar Mesero a mi Mesa</span>
-        <span id="btnWaiterRight" style="font-size:12px; background:rgba(0,0,0,0.2); padding:4px 10px; border-radius:99px;">Solicitar →</span>
-      </button>
+      <div class="waiter-bar-row">
+        <button class="floating-waiter-btn tap-fx" id="btnWaiterFloat" onclick="accionBotonFlotanteMesero()">
+          <span id="btnWaiterLeft">🛎️ Llamar Mesero a mi Mesa</span>
+          <span id="btnWaiterRight" style="font-size:11.5px; background:rgba(0,0,0,0.22); padding:4px 9px; border-radius:99px; white-space:nowrap;">Solicitar →</span>
+        </button>
+        <button type="button" class="floating-cancel-btn tap-fx" id="btnWaiterCancelFloat" onclick="cancelarLlamadoMeseroCliente()" title="Cancelar llamado al mesero">
+          ✕ Cancelar
+        </button>
+      </div>
 
       <nav class="nav-tabs-bar" id="navTabsBar">
         <button class="tab-btn active tap-fx" id="tabBtnCarta" onclick="cambiarTab('Carta')"><span>🥩</span><span>Ver Carta</span></button>
-        <button class="tab-btn tap-fx" id="tabBtnJuegos" onclick="cambiarTab('Juegos')"><span>🎰</span><span>Ruleta & Trivia</span></button>
+        <button class="tab-btn tap-fx" id="tabBtnJuegos" onclick="cambiarTab('Juegos')"><span>🎁</span><span>10% Off & Juegos</span></button>
       </nav>
     </div>
 
@@ -649,9 +617,14 @@
       <div class="bottom-sheet" id="modalDetalleContent"></div>
     </div>
 
-    <!-- Modal Llamar Mesero (Sin opción de pedir cuenta) -->
+    <!-- Modal Llamar Mesero -->
     <div class="sheet-backdrop" id="modalMesero" onclick="if(event.target===this)cerrarModal('modalMesero')">
       <div class="bottom-sheet" id="modalMeseroContent"></div>
+    </div>
+
+    <!-- Modal Reclamar Cupón Único 10% -->
+    <div class="sheet-backdrop" id="modalCupon" onclick="if(event.target===this)cerrarModal('modalCupon')">
+      <div class="bottom-sheet" id="modalCuponContent"></div>
     </div>
 
     <!-- Modal Selector de Mesa -->
@@ -659,12 +632,13 @@
       <div class="bottom-sheet" id="modalMesaSelContent"></div>
     </div>
 
-    <!-- Modal Ganador de la Ruleta -->
+    <!-- Modal Resultado de la Ruleta entre Amigos -->
     <div class="winner-modal" id="winnerModal" onclick="if(event.target===this)cerrarWinnerModal()">
       <div class="winner-card">
-        <div style="font-size:44px; margin-bottom:6px;">🎉🔥🥂</div>
-        <span class="mkt-badge">¡RESULTADO DE LA MESA!</span>
-        <h3 id="winnerText" style="font-family:'Cormorant Garamond',serif; font-size:25px; line-height:1.3; margin:14px 0 18px; color:var(--ivory);"></h3>
+        <div style="font-size:42px; margin-bottom:6px;">🎲🔥🥂</div>
+        <span class="mkt-badge">¡RETO ENTRE AMIGOS!</span>
+        <h3 id="winnerText" style="font-family:'Cormorant Garamond',serif; font-size:25px; line-height:1.3; margin:14px 0 12px; color:var(--ivory);"></h3>
+        <p style="font-size:11px; color:var(--silver-muted); margin:0 0 14px;">Dinámica recreativa del grupo · No equivale a premios del restaurante.</p>
         <button class="btn-gold-full tap-fx" onclick="cerrarWinnerModal()">¡GENIAL, OTRO GIRO!</button>
       </div>
     </div>
@@ -678,10 +652,20 @@
     let idxTrivia = 0, rachaTrivia = 0, triviaRespondida = false;
     let pollTimer = null, syncEnCurso = false, audioCtx = null;
 
-    // 6. Control anti-bug de carrera entre envío de alerta nueva y polling viejo
     let lockEnvioAlertaHasta = 0;
     let alertaConfirmadaPorServidor = false;
     let ultimoRecordatorioTs = 0;
+
+    // Identificador persistente único por dispositivo + estado de los 3 pasos de redes
+    let deviceId = localStorage.getItem('cys_device_uid') || '';
+    if (!deviceId) {
+      deviceId = 'DEV_' + Date.now().toString(36).toUpperCase() + '_' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      localStorage.setItem('cys_device_uid', deviceId);
+    }
+    let pasosPromoCumplidos = {};
+    try { pasosPromoCumplidos = JSON.parse(localStorage.getItem('cys_promo_steps') || '{}'); } catch (e) { pasosPromoCumplidos = {}; }
+    let cuponDispositivo = null;
+    try { cuponDispositivo = JSON.parse(localStorage.getItem('cys_cupon_unico') || 'null'); } catch (e) { cuponDispositivo = null; }
 
     let anguloActual = 0, girandoRuleta = false;
     const COLORES_RULETA = ['#8B1E1E', '#1D1815', '#B7791F', '#29211C', '#991B1B', '#161311', '#C6922C', '#241C18'];
@@ -712,7 +696,6 @@
       } catch (e) {}
     }
 
-    // Normalizador sin tildes para que el buscador encuentre siempre cualquier texto
     function normalizarTextoBusqueda(str) {
       return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     }
@@ -765,7 +748,6 @@
     window.addEventListener('DOMContentLoaded', async () => {
       inicializarBombillosLED();
 
-      // 2. Eventos robustos de búsqueda en tiempo real en cualquier teclado móvil
       const inpSearch = document.getElementById('searchInput');
       const dispararFiltro = () => {
         const val = inpSearch.value;
@@ -799,7 +781,7 @@
 
     async function cargarCartaInicial() {
       try {
-        const res = await apiPost({ action: 'init_cliente', mesa: mesaActual }, 18000);
+        const res = await apiPost({ action: 'init_cliente', mesa: mesaActual, deviceId }, 18000);
         if (res.estado !== 'exito') throw new Error(res.mensaje);
         configApp = res.config || {};
         menuData = res.menu || [];
@@ -808,6 +790,12 @@
         juegosData = res.entretenimiento || { ruleta: [], trivia: [] };
         listaMesasDisponibles = res.listaMesas || [];
         mesaInfoServidor = res.mesaInfo || {};
+
+        // Si este dispositivo ya tenía un cupón registrado en Google Sheets, sincronizar su estado real (ACTIVO o CANJEADO)
+        if (res.cuponExistente) {
+          cuponDispositivo = res.cuponExistente;
+          localStorage.setItem('cys_cupon_unico', JSON.stringify(cuponDispositivo));
+        }
 
         document.getElementById('uiBrandName').innerText = configApp.nombreRestaurante || 'CARNES & SALSAS';
         document.getElementById('uiBrandSub').innerText = configApp.subtitulo || 'RESTAURANTE BAR';
@@ -818,15 +806,14 @@
           document.getElementById('tabBtnJuegos').style.display = 'none';
           document.getElementById('navTabsBar').style.gridTemplateColumns = '1fr';
         } else {
-          document.getElementById('uiTituloRuleta').innerText = configApp.tituloRuleta || 'Ruleta Show Carnes & Salsas';
-          document.getElementById('uiSubRuleta').innerText = configApp.subtituloRuleta || '¡Gira la ruleta en grupo y descubre el reto!';
+          document.getElementById('uiTituloRuleta').innerText = configApp.tituloRuleta || 'Ruleta Show entre Amigos';
+          document.getElementById('uiSubRuleta').innerText = configApp.subtituloRuleta || '¡Gira la ruleta con tu grupo mientras llega tu pedido!';
           document.getElementById('uiTituloTrivia').innerText = configApp.tituloTrivia || 'Trivia del Buen Paladar';
-          dibujarRuletaCanvas();
           renderTarjetaPromoRedes();
+          dibujarRuletaCanvas();
           mostrarTrivia();
         }
 
-        // 3. Ejecutivo: mostrar únicamente el día actual en el que estamos
         const heroEjec = document.getElementById('ejecutivoHero');
         if (ejecutivoData.length > 0 && (configApp.jornada?.ejecutivoDisponible || configApp.jornada?.turnoDestacado === 'EJECUTIVO')) {
           heroEjec.style.display = 'block';
@@ -857,16 +844,35 @@
       }
     }
 
-    // 8. Renderizar Tarjeta Editable 10% Descuento por Redes Sociales & Google Maps
+    // =====================================================================
+    // PROMO 10% DESCUENTO: CHECKLIST 3 REDES + CUPÓN DE USO ÚNICO EN SHEETS
+    // =====================================================================
+    function obtenerPasosRequeridosPromo(promo) {
+      const pasos = [];
+      if (promo.urlMaps) pasos.push({ key: 'maps', label: '⭐ 1. Puntuar en Google Maps', url: promo.urlMaps, full: true });
+      if (promo.urlInstagram) pasos.push({ key: 'ig', label: '📸 Instagram', url: promo.urlInstagram, full: false });
+      if (promo.urlFacebook) pasos.push({ key: 'fb', label: '👍 Facebook', url: promo.urlFacebook, full: false });
+      if (promo.urlTiktok) pasos.push({ key: 'tt', label: '🎵 TikTok', url: promo.urlTiktok, full: false });
+      return pasos;
+    }
+
+    function registrarClicRedPromo(key, url) {
+      feedbackVibra(20);
+      pasosPromoCumplidos[key] = true;
+      localStorage.setItem('cys_promo_steps', JSON.stringify(pasosPromoCumplidos));
+      window.open(url, '_blank', 'noopener');
+      setTimeout(() => renderTarjetaPromoRedes(), 350);
+    }
+
     function renderTarjetaPromoRedes() {
       const card = document.getElementById('promoRedesCard');
       const promo = configApp.promoRedes || {
         activa: true,
         titulo: '¡Llévate el 10% de Descuento!',
-        texto: 'Síguenos en nuestras redes sociales y califícanos con 5 estrellas en Google Maps. Muéstrale al mesero o en caja al momento de pagar y recibe tu 10% de descuento.',
-        urlMaps: '',
-        urlInstagram: '',
-        urlFacebook: '',
+        texto: 'Completa los pasos siguiéndonos en redes y calificándonos en Google Maps para activar tu código único de 10% de descuento (válido una única vez por cliente).',
+        urlMaps: 'https://maps.google.com',
+        urlInstagram: 'https://instagram.com',
+        urlFacebook: 'https://facebook.com',
         urlTiktok: ''
       };
       if (promo.activa === false) { card.style.display = 'none'; return; }
@@ -874,23 +880,109 @@
       document.getElementById('uiPromoTitulo').innerText = promo.titulo || '¡Llévate el 10% de Descuento!';
       document.getElementById('uiPromoTexto').innerText = promo.texto || '';
 
-      const botones = [];
-      if (promo.urlMaps) botones.push(`<a class="social-action-link maps tap-fx" href="${promo.urlMaps}" target="_blank" rel="noopener">⭐ Calificar en Google Maps</a>`);
-      if (promo.urlInstagram) botones.push(`<a class="social-action-link tap-fx" href="${promo.urlInstagram}" target="_blank" rel="noopener">📸 Instagram</a>`);
-      if (promo.urlFacebook) botones.push(`<a class="social-action-link tap-fx" href="${promo.urlFacebook}" target="_blank" rel="noopener">👍 Facebook</a>`);
-      if (promo.urlTiktok) botones.push(`<a class="social-action-link tap-fx" href="${promo.urlTiktok}" target="_blank" rel="noopener">🎵 TikTok</a>`);
+      const pasos = obtenerPasosRequeridosPromo(promo);
+      const completados = pasos.filter(p => pasosPromoCumplidos[p.key]).length;
+      const todosListos = pasos.length > 0 && completados >= pasos.length;
 
-      document.getElementById('uiPromoBotones').innerHTML = botones.length
-        ? botones.join('')
-        : `<div style="grid-column:1/-1;font-size:11.5px;color:var(--gold-bright);font-weight:700;text-align:center;padding-top:4px;">✨ Pregunta en caja por nuestras redes oficiales y Google Maps</div>`;
+      document.getElementById('uiPromoProgreso').innerText = cuponDispositivo
+        ? (cuponDispositivo.estado === 'CANJEADO' ? '✓ Redimido' : '🎟️ Cupón Activo')
+        : `${completados}/${pasos.length} completados`;
+
+      document.getElementById('uiPromoBotones').innerHTML = pasos.map(p => {
+        const hecho = !!pasosPromoCumplidos[p.key] || !!cuponDispositivo;
+        return `
+          <button type="button" class="social-action-link tap-fx ${p.full ? 'maps' : ''} ${hecho ? 'done' : ''}" onclick="registrarClicRedPromo('${p.key}', '${p.url.replace(/'/g, "\\'")}')">
+            <span>${p.label}</span>
+            <span class="step-check-pill">${hecho ? '✓ Listo' : 'Ir ↗'}</span>
+          </button>`;
+      }).join('');
+
+      const areaCupon = document.getElementById('uiPromoCuponArea');
+      if (cuponDispositivo && cuponDispositivo.codigo) {
+        const yaUsado = cuponDispositivo.estado === 'CANJEADO';
+        areaCupon.innerHTML = `
+          <div class="coupon-ticket-box" style="${yaUsado ? 'border-color:#6B7280;opacity:0.75;' : ''}">
+            <div style="font-size:10.5px;font-weight:800;color:${yaUsado ? '#9CA3AF' : '#34D399'};letter-spacing:1px;">
+              ${yaUsado ? '🔒 CUPÓN YA UTILIZADO EN CAJA' : '✅ CUPÓN ÚNICO DE 10% ACTIVADO'}
+            </div>
+            <div class="coupon-code-big" style="${yaUsado ? 'text-decoration:line-through;color:#9CA3AF;' : ''}">${cuponDispositivo.codigo}</div>
+            <div style="font-size:11.5px;color:var(--silver);line-height:1.4;">
+              ${yaUsado
+                ? 'Este beneficio es válido una sola vez por persona/dispositivo y ya fue redimido. ¡Gracias por visitarnos!'
+                : `Titular: <strong>${cuponDispositivo.nombre || 'Cliente'}</strong> · Muestra este código y tus perfiles seguidos en Caja al pagar.`}
+            </div>
+          </div>`;
+      } else {
+        areaCupon.innerHTML = `
+          <button type="button" class="btn-gold-full tap-fx" ${!todosListos ? 'disabled' : ''} onclick="abrirModalReclamarCupon()">
+            ${todosListos ? '🎁 GENERAR MI CÓDIGO ÚNICO DE 10% OFF' : `🔒 Completa los ${pasos.length} botones arriba para desbloquear`}
+          </button>`;
+      }
+    }
+
+    function abrirModalReclamarCupon() {
+      document.getElementById('modalCuponContent').innerHTML = `
+        <div class="sheet-handle"></div>
+        <span class="mkt-badge">VALIDACIÓN DE USO ÚNICO</span>
+        <h3 style="font-family:'Cormorant Garamond',serif; font-size:25px; margin:8px 0 6px;">Activa tu 10% de Descuento</h3>
+        <p style="font-size:12.5px; color:var(--silver-muted); margin:0 0 12px;">Ingresa tu nombre y número de celular (o cédula). El sistema generará un código único vinculado a ti para presentar en Caja (válido una sola vez):</p>
+        <input type="text" id="inpCuponNombre" class="input-luxury" placeholder="Tu nombre completo (Ej. Laura Gómez)" />
+        <input type="tel" id="inpCuponDoc" class="input-luxury" placeholder="Tu celular o cédula (Ej. 3101234567)" />
+        <button type="button" id="btnConfirmarCupon" class="btn-gold-full tap-fx" onclick="confirmarReclamoCuponUnico()">
+          🎟️ OBTENER MI CÓDIGO AHORA
+        </button>
+        <button type="button" class="btn-silver-outline tap-fx" onclick="cerrarModal('modalCupon')">Cancelar</button>
+      `;
+      abrirModal('modalCupon');
+    }
+
+    async function confirmarReclamoCuponUnico() {
+      const nombre = (document.getElementById('inpCuponNombre')?.value || '').trim();
+      const telefonoDoc = (document.getElementById('inpCuponDoc')?.value || '').replace(/\D/g, '').trim();
+      if (nombre.length < 3) return showToast('Escribe tu nombre para el cupón.');
+      if (telefonoDoc.length < 6) return showToast('Ingresa un número de celular o cédula válido.');
+
+      const btn = document.getElementById('btnConfirmarCupon');
+      btn.disabled = true; btn.innerText = 'VERIFICANDO...';
+
+      try {
+        const res = await apiPost({
+          action: 'reclamar_cupon_redes',
+          mesa: mesaActual || 'S/M',
+          deviceId,
+          nombre,
+          telefonoDoc
+        });
+        if (res.estado === 'ya_canjeado') {
+          cuponDispositivo = res.cupon;
+          localStorage.setItem('cys_cupon_unico', JSON.stringify(cuponDispositivo));
+          cerrarModal('modalCupon');
+          renderTarjetaPromoRedes();
+          return showToast('🔒 Este número/dispositivo ya redimió su descuento único anteriormente.');
+        }
+        if (res.estado !== 'exito') {
+          btn.disabled = false; btn.innerText = '🎟️ OBTENER MI CÓDIGO AHORA';
+          return showToast(res.mensaje || 'No se pudo generar el cupón.');
+        }
+
+        cuponDispositivo = res.cupon;
+        localStorage.setItem('cys_cupon_unico', JSON.stringify(cuponDispositivo));
+        cerrarModal('modalCupon');
+        renderTarjetaPromoRedes();
+        lanzarConfetiDorado();
+        playTone(784, 0.18, 'triangle', 0.2);
+        showToast(res.yaExistiaActivo ? '🎟️ Aquí tienes tu código activo.' : '🎉 ¡Código único del 10% generado!');
+      } catch (e) {
+        btn.disabled = false; btn.innerText = '🎟️ OBTENER MI CÓDIGO AHORA';
+        showToast('Señal débil. Intenta nuevamente.');
+      }
     }
 
     // =====================================================================
-    // 5, 6 y 7. LLAMADO AL MESERO SIN BUG DE CARRERA + RECORDATORIO CON CONTADOR
+    // LLAMADO AL MESERO + RECORDATORIO + CANCELACIÓN SI SE EQUIVOCÓ
     // =====================================================================
     function tieneLlamadoActivo() {
-      const a = String(mesaInfoServidor?.alerta || '').trim();
-      return a === 'LLAMAR_MESERO';
+      return String(mesaInfoServidor?.alerta || '').trim() === 'LLAMAR_MESERO';
     }
 
     function extraerNivelRecordatorio(detalle) {
@@ -901,6 +993,7 @@
     function actualizarUIEstadoMesero(permitirAvisoAtendido = true) {
       const banner = document.getElementById('waiterLiveBanner');
       const btn = document.getElementById('btnWaiterFloat');
+      const btnCancelFloat = document.getElementById('btnWaiterCancelFloat');
       const left = document.getElementById('btnWaiterLeft');
       const right = document.getElementById('btnWaiterRight');
       const activo = tieneLlamadoActivo();
@@ -909,26 +1002,27 @@
       if (activo) {
         banner.classList.add('show');
         banner.classList.toggle('urgent', nivelRec > 0);
+        btnCancelFloat.classList.add('show');
         btn.classList.toggle('notified', nivelRec === 0);
         btn.classList.toggle('reminded', nivelRec > 0);
 
         document.getElementById('waiterBannerTitle').innerText = nivelRec > 0
-          ? `⚡ Recordatorio #${nivelRec} enviado · Mesa ${mesaActual}`
-          : `🛎️ ¡Mesero notificado! En camino a Mesa ${mesaActual}`;
-        document.getElementById('waiterBannerSub').innerText = `${mesaInfoServidor.detalleAlerta || 'Solicitud activa'} · Se apagará cuando el mesero asista.`;
+          ? `⚡ Recordatorio #${nivelRec} · Mesa ${mesaActual}`
+          : `🛎️ ¡Mesero en camino a Mesa ${mesaActual}!`;
+        document.getElementById('waiterBannerSub').innerText = `${mesaInfoServidor.detalleAlerta || 'Solicitud activa'}`;
 
         left.innerText = nivelRec > 0
-          ? `⚡ Recordatorio enviado (${nivelRec}) · Mesa ${mesaActual}`
-          : `✓ Mesero en camino a Mesa ${mesaActual}`;
+          ? `⚡ Recordatorio (${nivelRec}) · Mesa ${mesaActual}`
+          : `✓ Mesero notificado · Mesa ${mesaActual}`;
         right.innerText = 'Recordar 🔔';
         programarPollingEstado(4500);
       } else {
         banner.classList.remove('show', 'urgent');
+        btnCancelFloat.classList.remove('show');
         btn.classList.remove('notified', 'reminded');
         left.innerText = mesaActual ? `🛎️ Llamar Mesero a Mesa ${mesaActual}` : '🛎️ Llamar Mesero a mi Mesa';
         right.innerText = 'Solicitar →';
 
-        // 6. Solo mostrar "atendido" si realmente había una alerta confirmada en servidor y no estamos enviando una nueva
         if (permitirAvisoAtendido && alertaConfirmadaPorServidor && Date.now() > lockEnvioAlertaHasta) {
           alertaConfirmadaPorServidor = false;
           playTone(880, 0.12, 'triangle', 0.15);
@@ -938,12 +1032,36 @@
       }
     }
 
+    async function cancelarLlamadoMeseroCliente() {
+      if (!mesaActual || !tieneLlamadoActivo()) return;
+      feedbackVibra(25);
+      playTone(420, 0.08);
+
+      // Bloqueamos polling en tránsito y apagamos visualmente de inmediato
+      lockEnvioAlertaHasta = Date.now() + 8000;
+      alertaConfirmadaPorServidor = false;
+      mesaInfoServidor.alerta = '';
+      mesaInfoServidor.detalleAlerta = '';
+      actualizarUIEstadoMesero(false);
+
+      try {
+        const res = await apiPost({ action: 'cancelar_alerta_cliente', mesa: mesaActual });
+        if (res.estado === 'exito') {
+          mesaInfoServidor = res.mesaInfo || { numero: mesaActual, alerta: '', detalleAlerta: '' };
+          lockEnvioAlertaHasta = Date.now() + 2500;
+          actualizarUIEstadoMesero(false);
+          showToast('✓ Solicitud de mesero cancelada.');
+        }
+      } catch (e) {
+        showToast('Se canceló en pantalla; verificando señal...');
+      }
+    }
+
     function accionBotonFlotanteMesero() {
       feedbackVibra(25);
       playTone(640, 0.05);
       if (!mesaActual) return abrirSelectorMesa(true);
 
-      // 7. Si ya hay solicitud activa y tocan "Recordar 🔔", envía recordatorio directo manteniendo prioridad FIFO
       if (tieneLlamadoActivo()) {
         if (Date.now() - ultimoRecordatorioTs < 8000) {
           return showToast('⚡ Tu recordatorio ya fue resaltado en la pantalla del mesero.');
@@ -956,7 +1074,6 @@
 
     function abrirModalLlamarMesero() {
       if (!mesaActual) return abrirSelectorMesa(true);
-      // 5. Sin opción de "Solicitar la cuenta" (se paga directamente en caja)
       document.getElementById('modalMeseroContent').innerHTML = `
         <div class="sheet-handle"></div>
         <span class="mkt-badge">ATENCIÓN EN MESA ${mesaActual}</span>
@@ -972,7 +1089,7 @@
         <button class="btn-silver-outline tap-fx" onclick="enviarLlamadoMesero('Consulta o asistencia en la mesa')">
           🙋‍♂️ Necesitamos asistencia en la mesa
         </button>
-        <button class="btn-silver-outline tap-fx" onclick="cerrarModal('modalMesero')">Cancelar</button>
+        <button class="btn-silver-outline tap-fx" onclick="cerrarModal('modalMesero')">Cerrar</button>
       `;
       abrirModal('modalMesero');
     }
@@ -982,7 +1099,6 @@
       playTone(784, 0.1, 'triangle', 0.18);
       cerrarModal('modalMesero');
 
-      // 6. Bloqueamos durante 8 segundos cualquier polling viejo que venga en camino para evitar falso mensaje de "atendido"
       lockEnvioAlertaHasta = Date.now() + 8000;
       alertaConfirmadaPorServidor = false;
 
@@ -1003,7 +1119,7 @@
           alertaConfirmadaPorServidor = true;
           lockEnvioAlertaHasta = Date.now() + 2500;
           actualizarUIEstadoMesero(false);
-          showToast('🛎️ ¡Mesero notificado! Ya va en camino.');
+          showToast('🛎️ ¡Mesero notificado! Si te equivocaste puedes tocar "✕ Cancelar".');
         } else {
           mesaInfoServidor.alerta = '';
           actualizarUIEstadoMesero(false);
@@ -1047,13 +1163,17 @@
       syncEnCurso = true;
       const inicioPeticion = Date.now();
       try {
-        const res = await apiPost({ action: 'estado_mesa', mesa: mesaActual }, 9000);
-        // Si durante esta petición el cliente tocó llamar mesero, descartamos la respuesta vieja
+        const res = await apiPost({ action: 'estado_mesa', mesa: mesaActual, deviceId }, 9000);
         if (inicioPeticion < lockEnvioAlertaHasta || Date.now() < lockEnvioAlertaHasta) return;
         if (res.estado === 'exito' && res.mesaInfo) {
           mesaInfoServidor = res.mesaInfo;
           if (tieneLlamadoActivo()) alertaConfirmadaPorServidor = true;
           actualizarUIEstadoMesero(true);
+        }
+        if (res.cuponExistente && (!cuponDispositivo || cuponDispositivo.estado !== res.cuponExistente.estado)) {
+          cuponDispositivo = res.cuponExistente;
+          localStorage.setItem('cys_cupon_unico', JSON.stringify(cuponDispositivo));
+          renderTarjetaPromoRedes();
         }
       } catch (e) {}
       finally { syncEnCurso = false; }
@@ -1094,7 +1214,7 @@
     }
 
     // =====================================================================
-    // 2 y 4. BUSCADOR GLOBAL + SECCIONES EN PÁGINAS HORIZONTALES DE 4 TARJETAS
+    // RENDER DE CARTA VITRINA (GRUPOS HORIZONTALES DE 4 TARJETAS)
     // =====================================================================
     function construirCategorias() {
       const cats = ['TODAS', ...new Set(menuData.map(p => p.tipo))];
@@ -1103,12 +1223,7 @@
         `<button class="cat-pill tap-fx ${c === categoriaActiva ? 'active' : ''}" onclick="filtrarCategoria('${c.replace(/'/g, "\\'")}')">${c}</button>`
       ).join('');
     }
-    function filtrarCategoria(cat) {
-      feedbackVibra(12);
-      categoriaActiva = cat;
-      construirCategorias();
-      renderMenu();
-    }
+    function filtrarCategoria(cat) { feedbackVibra(12); categoriaActiva = cat; construirCategorias(); renderMenu(); }
 
     function renderDestacados() {
       const dest = menuData.filter(p => p.destacado), wrap = document.getElementById('featuredWrapper');
@@ -1162,13 +1277,9 @@
       const q = normalizarTextoBusqueda(qRaw);
       const cont = document.getElementById('menuContainer');
 
-      // Ocultar destacados cuando se está escribiendo en el buscador para que el resultado suba de inmediato
       const wrapDest = document.getElementById('featuredWrapper');
-      if (wrapDest && menuData.some(p => p.destacado)) {
-        wrapDest.style.display = q ? 'none' : 'block';
-      }
+      if (wrapDest && menuData.some(p => p.destacado)) wrapDest.style.display = q ? 'none' : 'block';
 
-      // 2. Si el usuario escribe en el buscador, buscamos en TODA la carta sin quedar atrapados en una categoría
       const catEfectiva = q ? 'TODAS' : categoriaActiva;
 
       if (catEfectiva === 'Adiciones') {
@@ -1185,10 +1296,7 @@
                 <div class="cat-page-col ${paginasAd.length > 1 ? 'has-more' : ''}">
                   ${pag.map(a => `
                     <div class="dish-card tap-fx" onclick="accionBotonFlotanteMesero()">
-                      <div class="dish-body">
-                        <div><h4 class="dish-title">${a.nombre}</h4><p class="dish-desc">Pídela a tu mesero para acompañar tu plato.</p></div>
-                        <span class="neuro-price">+${a.precioCarta}</span>
-                      </div>
+                      <div class="dish-body"><div><h4 class="dish-title">${a.nombre}</h4><p class="dish-desc">Pídela a tu mesero para acompañar tu plato.</p></div><span class="neuro-price">+${a.precioCarta}</span></div>
                       <div class="dish-media"><div class="img-fallback">➕</div></div>
                     </div>`).join('')}
                 </div>`).join('')}
@@ -1202,14 +1310,11 @@
         const coincideCat = catEfectiva === 'TODAS' || p.tipo === catEfectiva;
         if (!coincideCat) return false;
         if (!q) return true;
-        const bolsa = normalizarTextoBusqueda(`${p.nombre} ${p.descripcion} ${p.tipo} ${p.etiqueta} ${p.variantesRaw}`);
-        return bolsa.includes(q);
+        return normalizarTextoBusqueda(`${p.nombre} ${p.descripcion} ${p.tipo} ${p.etiqueta} ${p.variantesRaw}`).includes(q);
       });
 
       const grupos = {};
       filtrados.forEach(p => { (grupos[p.tipo] = grupos[p.tipo] || []).push(p); });
-
-      // Si hay búsqueda activa, incluir también adiciones que coincidan
       const adsCoincidentes = q ? adicionesData.filter(a => normalizarTextoBusqueda(a.nombre).includes(q)) : [];
 
       if (!Object.keys(grupos).length && !adsCoincidentes.length) {
@@ -1217,16 +1322,14 @@
           <div class="status-card" style="text-align:center;padding:26px 16px;">
             <div style="font-size:32px;margin-bottom:8px;">🔍</div>
             <div style="font-weight:700;margin-bottom:6px;">No encontramos "${qRaw}"</div>
-            <div style="font-size:12px;color:var(--silver-muted);margin-bottom:12px;">Prueba con otra palabra clave o explora todas las secciones.</div>
+            <div style="font-size:12px;color:var(--silver-muted);margin-bottom:12px;">Prueba con otra palabra o explora todas las secciones.</div>
             <button class="btn-gold-full tap-fx" style="max-width:220px;margin:0 auto;" onclick="limpiarBusqueda()">Ver toda la carta</button>
           </div>`;
         return;
       }
 
       let htmlSecciones = Object.keys(grupos).map(cat => {
-        const itemsCat = grupos[cat];
-        const paginas = partirEnPaginasDe4(itemsCat);
-        const multi = paginas.length > 1;
+        const itemsCat = grupos[cat], paginas = partirEnPaginasDe4(itemsCat), multi = paginas.length > 1;
         return `
           <section class="cat-section-box">
             <div class="cat-header-row">
@@ -1234,10 +1337,7 @@
               <span class="cat-count-badge">${itemsCat.length} plato${itemsCat.length === 1 ? '' : 's'}${multi ? ' · Desliza →' : ''}</span>
             </div>
             <div class="cat-pages-track">
-              ${paginas.map(pag => `
-                <div class="cat-page-col ${multi ? 'has-more' : ''}">
-                  ${pag.map(p => htmlTarjetaPlato(p)).join('')}
-                </div>`).join('')}
+              ${paginas.map(pag => `<div class="cat-page-col ${multi ? 'has-more' : ''}">${pag.map(p => htmlTarjetaPlato(p)).join('')}</div>`).join('')}
             </div>
             ${multi ? `<div class="page-dots-row">⇄ Desliza a la izquierda para ver más de ${cat} (${paginas.length} páginas)</div>` : ''}
           </section>`;
@@ -1246,20 +1346,12 @@
       if (adsCoincidentes.length) {
         htmlSecciones += `
           <section class="cat-section-box">
-            <div class="cat-header-row">
-              <h3 class="cat-block-title">➕ Adiciones encontradas</h3>
-              <span class="cat-count-badge">${adsCoincidentes.length}</span>
-            </div>
+            <div class="cat-header-row"><h3 class="cat-block-title">➕ Adiciones encontradas</h3><span class="cat-count-badge">${adsCoincidentes.length}</span></div>
             <div class="cat-page-col">
-              ${adsCoincidentes.map(a => `
-                <div class="dish-card tap-fx" onclick="accionBotonFlotanteMesero()">
-                  <div class="dish-body"><div><h4 class="dish-title">${a.nombre}</h4></div><span class="neuro-price">+${a.precioCarta}</span></div>
-                  <div class="dish-media"><div class="img-fallback">➕</div></div>
-                </div>`).join('')}
+              ${adsCoincidentes.map(a => `<div class="dish-card tap-fx" onclick="accionBotonFlotanteMesero()"><div class="dish-body"><div><h4 class="dish-title">${a.nombre}</h4></div><span class="neuro-price">+${a.precioCarta}</span></div><div class="dish-media"><div class="img-fallback">➕</div></div></div>`).join('')}
             </div>
           </section>`;
       }
-
       cont.innerHTML = htmlSecciones;
     }
 
@@ -1281,24 +1373,17 @@
           <span class="neuro-price" style="font-size:30px;">${p.precioCarta > 0 ? p.precioCarta : ''}</span>
         </div>
         <p style="font-size:13.5px;color:var(--silver);line-height:1.5;margin:8px 0 14px;">${p.descripcion}</p>
-
         ${variantes.length ? variantes.map(v => `
           <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--silver-border);">
             <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);text-transform:uppercase;margin-bottom:7px;">✦ ${v.titulo} (Elige con tu mesero)</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              ${v.valores.map(val => `<span style="background:var(--surface-elevated);border:1px solid var(--silver-border);padding:6px 11px;border-radius:99px;font-size:12px;">${val}</span>`).join('')}
-            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">${v.valores.map(val => `<span style="background:var(--surface-elevated);border:1px solid var(--silver-border);padding:6px 11px;border-radius:99px;font-size:12px;">${val}</span>`).join('')}</div>
           </div>`).join('') : ''}
-
         ${adsSugeridas.length ? `
           <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--silver-border);">
             <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);text-transform:uppercase;margin-bottom:7px;">🔥 Adiciones recomendadas</div>
             ${adsSugeridas.slice(0, 5).map(a => `<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;color:var(--silver);"><span>+ ${a.nombre}</span><strong style="color:var(--gold-bright);">+${a.precioCarta}</strong></div>`).join('')}
           </div>` : ''}
-
-        <button class="btn-gold-full tap-fx" onclick="cerrarModal('modalDetalle');accionBotonFlotanteMesero();">
-          🛎️ ¡LO QUIERO! LLAMAR AL MESERO
-        </button>
+        <button class="btn-gold-full tap-fx" onclick="cerrarModal('modalDetalle');accionBotonFlotanteMesero();">🛎️ ¡LO QUIERO! LLAMAR AL MESERO</button>
         <button class="btn-silver-outline tap-fx" onclick="cerrarModal('modalDetalle')">Seguir viendo la carta</button>
       `;
       abrirModal('modalDetalle');
@@ -1327,12 +1412,12 @@
     }
 
     // =====================================================================
-    // RULETA SHOW REAL EN CANVAS + BOMBILLOS LED + CONFETI
+    // RULETA RECREATIVA + TRIVIA
     // =====================================================================
     function inicializarBombillosLED() {
       const ring = document.getElementById('ledRing');
       if (!ring) return;
-      const totalBulbs = 20, radius = 144;
+      const totalBulbs = 20, radius = 141;
       let html = '';
       for (let i = 0; i < totalBulbs; i++) {
         const ang = (i / totalBulbs) * Math.PI * 2;
@@ -1346,12 +1431,12 @@
       return (juegosData.ruleta && juegosData.ruleta.length >= 3)
         ? juegosData.ruleta
         : [
-            { texto: '🥂 ¡Brindis Real! Quien tenga menos batería propone el brindis.' },
-            { texto: '🍌 Duelo de Sabor: ¿Patacón Verde o Patacón Pintón?' },
-            { texto: '📵 Reto Sin Celular: El primero en mirarlo invita una bebida.' },
+            { texto: '🥂 ¡Brindis del Grupo! Quien tenga menos batería propone el brindis.' },
+            { texto: '🍌 Duelo de Sabor: ¿Team Patacón Verde o Team Patacón Pintón?' },
+            { texto: '📵 Reto Sin Celular: El primero del grupo en mirarlo paga una ronda.' },
             { texto: '👑 Rey de la Mesa: Eliges quién prueba el primer bocado.' },
-            { texto: '🔥 Antojo al Centro: Elijan una entrada para compartir.' },
-            { texto: '🍀 ¡Suerte Dorada! Te salvaste, pasa el turno a tu derecha.' }
+            { texto: '🎤 Verdad o Anécdota: Cuenta tu historia más divertida con el grupo.' },
+            { texto: '🍀 ¡Te Salvaste! Pasa el turno a la persona de tu derecha.' }
           ];
     }
 
@@ -1397,7 +1482,7 @@
       girandoRuleta = true;
       feedbackVibra(35);
       const btn = document.getElementById('btnSpinWheel'), stage = document.getElementById('casinoStage'), pointer = document.getElementById('wheelPointer');
-      btn.disabled = true; btn.innerText = '✨ GIRANDO LA SUERTE...'; stage.classList.add('spinning');
+      btn.disabled = true; btn.innerText = '✨ GIRANDO LA RULETA...'; stage.classList.add('spinning');
 
       const vueltasExtra = (6 + Math.random() * 4) * Math.PI * 2;
       const anguloInicial = anguloActual, anguloFinal = anguloInicial + vueltasExtra, duracion = 4400, inicio = performance.now();
@@ -1422,7 +1507,7 @@
         if (t < 1) requestAnimationFrame(frame);
         else {
           girandoRuleta = false; stage.classList.remove('spinning');
-          btn.disabled = false; btn.innerText = '🎰 ¡GIRAR LA RULETA OTRA VEZ!';
+          btn.disabled = false; btn.innerText = '🎰 ¡GIRAR RULETA OTRA VEZ!';
           const angGanador = ((1.5 * Math.PI - (anguloActual % (Math.PI * 2))) + Math.PI * 2) % (Math.PI * 2);
           const idxGanador = Math.floor(angGanador / arc) % items.length;
           mostrarGanadorRuleta(items[idxGanador].texto);
@@ -1504,7 +1589,7 @@
         document.getElementById('view' + k).classList.toggle('active', k === t);
         document.getElementById('tabBtn' + k).classList.toggle('active', k === t);
       });
-      if (t === 'Juegos') dibujarRuletaCanvas();
+      if (t === 'Juegos') { renderTarjetaPromoRedes(); dibujarRuletaCanvas(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   </script>
