@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="4.1.0" />
-  <title>Carnes & Salsas — Experiencia Digital</title>
+  <meta name="app-version" content="4.2.0" />
+  <title>Carnes & Salsas — Carta Oficial</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
@@ -37,52 +37,71 @@
       color: var(--ivory);
       font-family: 'Plus Jakarta Sans', sans-serif;
       min-height: 100vh;
-      padding-bottom: 148px;
+      padding-bottom: 152px;
       overflow-x: hidden;
     }
 
-    /* Feedback táctil inmediato en todo elemento interactivo */
     .tap-fx {
       transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, filter 0.15s ease;
       user-select: none;
     }
     .tap-fx:active {
-      transform: scale(0.94) !important;
-      filter: brightness(1.15);
+      transform: scale(0.95) !important;
+      filter: brightness(1.14);
     }
 
     .app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; }
 
-    .top-header {
-      padding: 18px 16px 14px;
-      border-bottom: 1px solid var(--silver-border);
-      background: linear-gradient(180deg, rgba(32,24,18,0.98) 0%, rgba(8,7,6,0.94) 100%);
-      position: relative;
-      overflow: hidden;
+    /* 1. BARRA SUPERIOR FIJA SIEMPRE VISIBLE (NOMBRE + MESA) */
+    .fixed-brand-bar {
+      position: sticky;
+      top: 0;
+      z-index: 150;
+      padding: 11px 16px;
+      background: rgba(12, 10, 8, 0.96);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(212, 168, 67, 0.34);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65);
     }
-    .top-header::after {
-      content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,224,130,0.07), transparent);
-      animation: ambientSweep 7s infinite ease-in-out; pointer-events: none;
-    }
-    @keyframes ambientSweep { 0% { left: -80%; } 50% { left: 130%; } 100% { left: 130%; } }
-
-    .brand-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .brand-title {
-      font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 700; letter-spacing: 1.6px; margin: 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin: 0;
+      line-height: 1.05;
       background: linear-gradient(135deg, #FFF9ED 10%, #FFE082 52%, #D4A843 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .brand-sub { font-size: 9.5px; letter-spacing: 1.4px; color: var(--silver-muted); text-transform: uppercase; margin-top: 3px; line-height: 1.35; }
-    .brand-lema { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--gold-bright); margin-top: 4px; }
     .mesa-pill {
-      background: var(--surface-elevated); border: 1px solid var(--gold); padding: 7px 13px;
-      border-radius: 999px; font-size: 11.5px; font-weight: 800; color: var(--gold-bright);
-      letter-spacing: 0.8px; white-space: nowrap; cursor: pointer;
-      box-shadow: 0 0 15px rgba(212,168,67,0.2);
+      background: linear-gradient(145deg, #27201A, #181310);
+      border: 1.5px solid var(--gold-bright);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: 0.9px;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(212,168,67,0.28);
     }
+
+    /* Sub-encabezado informativo que sí se desplaza suavemente */
+    .sub-hero-header {
+      padding: 10px 16px 12px;
+      border-bottom: 1px solid var(--silver-border);
+      background: linear-gradient(180deg, rgba(32,24,18,0.85) 0%, rgba(8,7,6,0.4) 100%);
+    }
+    .brand-sub { font-size: 9.5px; letter-spacing: 1.4px; color: var(--silver-muted); text-transform: uppercase; line-height: 1.35; }
+    .brand-lema { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--gold-bright); margin-top: 3px; }
     .currency-note {
-      margin-top: 10px; font-size: 11px; color: var(--silver-muted);
+      margin-top: 8px; font-size: 11px; color: var(--silver-muted);
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .vitrina-tag {
@@ -94,15 +113,19 @@
     /* Banner persistente en vivo cuando el mesero fue notificado */
     .waiter-live-banner {
       display: none;
-      margin: 12px 16px 4px;
-      padding: 13px 15px;
+      margin: 12px 16px 6px;
+      padding: 12px 14px;
       border-radius: 16px;
-      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(15,23,42,0.92));
+      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(15,23,42,0.94));
       border: 1px solid #34D399;
       box-shadow: 0 0 24px rgba(16,185,129,0.25);
       align-items: center;
       gap: 12px;
       animation: pulseBorderEmerald 2s infinite;
+    }
+    .waiter-live-banner.urgent {
+      background: linear-gradient(135deg, rgba(245,158,11,0.24), rgba(30,20,12,0.95));
+      border-color: #FBBF24;
     }
     .waiter-live-banner.show { display: flex; }
     @keyframes pulseBorderEmerald {
@@ -110,27 +133,39 @@
       50% { box-shadow: 0 0 26px rgba(16,185,129,0.48); }
     }
     .radar-dot {
-      width: 14px; height: 14px; border-radius: 50%; background: #34D399; flex-shrink: 0;
-      position: relative;
+      width: 13px; height: 13px; border-radius: 50%; background: #34D399; flex-shrink: 0; position: relative;
     }
+    .waiter-live-banner.urgent .radar-dot { background: #FBBF24; }
     .radar-dot::after {
       content: ''; position: absolute; inset: -6px; border-radius: 50%;
-      border: 2px solid #34D399; animation: pingRadar 1.5s infinite;
+      border: 2px solid currentColor; color: #34D399; animation: pingRadar 1.5s infinite;
     }
+    .waiter-live-banner.urgent .radar-dot::after { color: #FBBF24; }
     @keyframes pingRadar { 0% { transform: scale(0.7); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
 
+    /* Buscador y píldoras adheridos justo debajo del nombre y la mesa */
     .sticky-nav {
-      position: sticky; top: 0; z-index: 90;
-      background: rgba(11,9,8,0.94); backdrop-filter: blur(14px);
-      padding: 10px 0 12px; border-bottom: 1px solid var(--silver-border);
+      position: sticky;
+      top: 53px;
+      z-index: 120;
+      background: rgba(11,9,8,0.95);
+      backdrop-filter: blur(14px);
+      padding: 10px 0 11px;
+      border-bottom: 1px solid var(--silver-border);
     }
     .search-box { margin: 0 16px 10px; position: relative; }
     .search-box input {
       width: 100%; background: var(--surface); border: 1px solid var(--silver-border);
-      border-radius: 12px; padding: 11px 14px 11px 38px; color: var(--ivory); font-size: 13.5px;
+      border-radius: 12px; padding: 11px 36px 11px 38px; color: var(--ivory); font-size: 13.5px;
     }
     .search-box input:focus { outline: none; border-color: var(--gold-bright); box-shadow: 0 0 12px var(--gold-glow); }
-    .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--silver-muted); }
+    .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--silver-muted); pointer-events: none; }
+    .search-clear {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.1); border: none; color: var(--ivory);
+      width: 22px; height: 22px; border-radius: 50%; font-size: 12px;
+      cursor: pointer; display: none; align-items: center; justify-content: center;
+    }
 
     .cat-pills { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
     .cat-pills::-webkit-scrollbar { display: none; }
@@ -145,27 +180,34 @@
       box-shadow: 0 4px 15px var(--gold-glow);
     }
 
+    /* Ejecutivo del Día Actual (Sin ojitos) */
     .ejecutivo-hero {
-      margin: 16px 16px 8px;
-      background: linear-gradient(135deg, rgba(212,168,67,0.25) 0%, rgba(21,18,16,0.98) 55%, rgba(185,28,28,0.26) 100%);
+      margin: 16px 16px 10px;
+      background: linear-gradient(135deg, rgba(212,168,67,0.24) 0%, rgba(21,18,16,0.98) 55%, rgba(185,28,28,0.26) 100%);
       border: 1px solid var(--gold-bright); border-radius: 20px; padding: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5); cursor: pointer;
     }
     .mkt-badge {
       display: inline-block; background: linear-gradient(135deg, var(--burgundy-bright), var(--burgundy));
       border: 1px solid rgba(255,224,130,0.55); color: var(--ivory); font-size: 9.5px; font-weight: 800;
-      padding: 3px 9px; border-radius: 999px; letter-spacing: 0.8px; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px; letter-spacing: 0.8px; text-transform: uppercase;
     }
     .neuro-price { font-family: 'Cormorant Garamond', serif; font-size: 27px; font-weight: 700; color: var(--gold-bright); line-height: 1; }
+    .ejec-cta-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(212, 168, 67, 0.16); border: 1px solid var(--gold-bright);
+      color: var(--gold-bright); padding: 8px 13px; border-radius: 11px;
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.6px;
+    }
 
     .section-heading { padding: 16px 16px 8px; display: flex; align-items: baseline; justify-content: space-between; }
     .section-heading h2 { font-family: 'Cormorant Garamond', serif; font-size: 23px; margin: 0; }
     .section-heading span { font-size: 10px; letter-spacing: 1.5px; color: var(--gold); text-transform: uppercase; font-weight: 700; }
 
-    .featured-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 4px 16px 12px; scrollbar-width: none; }
+    .featured-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 4px 16px 14px; scrollbar-width: none; }
     .featured-scroll::-webkit-scrollbar { display: none; }
     .featured-card {
-      min-width: 250px; max-width: 250px; height: 176px; border-radius: 18px;
+      min-width: 246px; max-width: 246px; height: 172px; border-radius: 18px;
       position: relative; overflow: hidden; border: 1px solid var(--gold);
       flex-shrink: 0; cursor: pointer; background: var(--surface);
       box-shadow: 0 8px 24px rgba(0,0,0,0.55);
@@ -176,128 +218,202 @@
       display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px;
     }
 
-    .menu-container { padding: 0 16px; }
-    .cat-block-title {
-      font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--gold-bright);
-      margin: 22px 0 11px; padding-bottom: 6px; border-bottom: 1px solid var(--silver-border);
+    /* 4. SECCIONES CLARAMENTE DIVIDIDAS + CARRUSEL EN GRUPOS DE 4 TARJETAS */
+    .menu-container { padding: 6px 14px 10px; }
+    .cat-section-box {
+      margin-bottom: 22px;
+      padding: 15px 12px 14px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(27,22,18,0.88) 0%, rgba(14,12,10,0.95) 100%);
+      border: 1px solid rgba(212, 168, 67, 0.28);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+      position: relative;
     }
+    .cat-section-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 22px; right: 22px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+    }
+    .cat-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 4px 9px;
+      border-bottom: 1px dashed rgba(212,168,67,0.28);
+    }
+    .cat-block-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      color: var(--gold-bright);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-count-badge {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--silver);
+      background: rgba(212,168,67,0.14);
+      border: 1px solid rgba(212,168,67,0.32);
+      padding: 4px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    /* Riel deslizable horizontal de páginas de 4 platos */
+    .cat-pages-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .cat-pages-track::-webkit-scrollbar { display: none; }
+    .cat-page-col {
+      flex: 0 0 100%;
+      min-width: 100%;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cat-page-col.has-more {
+      flex: 0 0 91%;
+      min-width: 91%;
+    }
+    .page-dots-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 10.5px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
     .dish-card {
       display: flex; gap: 12px; justify-content: space-between;
-      background: linear-gradient(145deg, #1B1714, #110F0D);
-      border: 1px solid var(--silver-border); border-radius: 17px; padding: 13px;
-      margin-bottom: 12px; cursor: pointer; position: relative; overflow: hidden;
+      background: linear-gradient(145deg, #1E1915, #12100E);
+      border: 1px solid rgba(212,168,67,0.20); border-radius: 16px; padding: 12px;
+      cursor: pointer; position: relative; overflow: hidden;
     }
-    .dish-card.highlight-frame { border-color: rgba(255,224,130,0.55); box-shadow: 0 4px 20px rgba(212,168,67,0.12); }
+    .dish-card.highlight-frame { border-color: rgba(255,224,130,0.52); }
     .dish-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-    .dish-title { margin: 0 0 4px; font-size: 15.5px; font-weight: 700; line-height: 1.25; }
+    .dish-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; line-height: 1.25; }
     .dish-desc {
-      margin: 0 0 10px; font-size: 12.5px; color: var(--silver-muted); line-height: 1.45;
+      margin: 0 0 8px; font-size: 12px; color: var(--silver-muted); line-height: 1.4;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .dish-media {
-      width: 96px; height: 96px; border-radius: 13px; position: relative;
+      width: 90px; height: 90px; border-radius: 12px; position: relative;
       flex-shrink: 0; background: var(--surface-elevated); overflow: hidden;
       border: 1px solid rgba(255,255,255,0.06);
     }
-    .img-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #251E19, #12100E); font-size: 30px; }
+    .img-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #251E19, #12100E); font-size: 28px; }
     .eye-pill {
-      position: absolute; bottom: 6px; right: 6px; padding: 3px 8px; border-radius: 99px;
-      background: rgba(8,7,6,0.82); border: 1px solid var(--gold); color: var(--gold-bright);
-      font-size: 10px; font-weight: 800; backdrop-filter: blur(4px);
+      position: absolute; bottom: 5px; right: 5px; padding: 2px 8px; border-radius: 99px;
+      background: rgba(8,7,6,0.85); border: 1px solid var(--gold); color: var(--gold-bright);
+      font-size: 9.5px; font-weight: 800;
     }
 
     /* =====================================================================
-       RULETA SHOW CASINO + LUCES LED + CONFETI (MESA VIVA)
+       RULETA SHOW + TRIVIA + TARJETA 10% DESCUENTO REDES & GOOGLE MAPS
        ===================================================================== */
     .casino-stage {
-      margin: 12px 16px 18px;
-      padding: 20px 14px 22px;
-      border-radius: 24px;
-      background:
-        radial-gradient(circle at 50% 38%, rgba(212,168,67,0.28), rgba(18,14,12,0.98) 70%);
+      margin: 12px 16px 18px; padding: 20px 14px 22px; border-radius: 24px;
+      background: radial-gradient(circle at 50% 38%, rgba(212,168,67,0.28), rgba(18,14,12,0.98) 70%);
       border: 1.5px solid var(--gold);
       box-shadow: 0 14px 40px rgba(0,0,0,0.8), inset 0 0 30px rgba(212,168,67,0.12);
-      text-align: center;
-      position: relative;
-      overflow: hidden;
+      text-align: center; position: relative; overflow: hidden;
     }
     .wheel-wrapper {
-      position: relative;
-      width: 306px;
-      height: 306px;
-      margin: 10px auto 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative; width: 306px; height: 306px; margin: 10px auto 16px;
+      display: flex; align-items: center; justify-content: center;
     }
     .led-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
+      position: absolute; inset: 0; border-radius: 50%;
       background: linear-gradient(145deg, #3A2910, #16110B);
       border: 3px solid var(--gold-bright);
       box-shadow: 0 0 28px rgba(255,224,130,0.35), inset 0 0 14px rgba(0,0,0,0.9);
       pointer-events: none;
     }
     .led-bulb {
-      position: absolute;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      top: 50%;
-      left: 50%;
-      margin: -4.5px 0 0 -4.5px;
-      background: #FFF3C4;
-      box-shadow: 0 0 8px #FFE082, 0 0 14px #F59E0B;
+      position: absolute; width: 9px; height: 9px; border-radius: 50%;
+      top: 50%; left: 50%; margin: -4.5px 0 0 -4.5px;
+      background: #FFF3C4; box-shadow: 0 0 8px #FFE082, 0 0 14px #F59E0B;
       animation: ledBlink 1s infinite alternate;
     }
     .led-bulb.even { animation-delay: 0.5s; background: #FCA5A5; box-shadow: 0 0 8px #EF4444, 0 0 14px #DC2626; }
     .casino-stage.spinning .led-bulb { animation-duration: 0.18s; }
     @keyframes ledBlink { 0% { opacity: 0.32; transform: var(--pos) scale(0.8); } 100% { opacity: 1; transform: var(--pos) scale(1.2); } }
 
-    #ruletaCanvas {
-      width: 266px;
-      height: 266px;
-      border-radius: 50%;
-      position: relative;
-      z-index: 3;
-      box-shadow: 0 0 18px rgba(0,0,0,0.85);
-    }
+    #ruletaCanvas { width: 266px; height: 266px; border-radius: 50%; position: relative; z-index: 3; box-shadow: 0 0 18px rgba(0,0,0,0.85); }
     .wheel-pointer {
-      position: absolute;
-      top: -8px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10;
-      width: 0; height: 0;
-      border-left: 15px solid transparent;
-      border-right: 15px solid transparent;
-      border-top: 28px solid var(--gold-bright);
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.9));
+      position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 10;
+      width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent;
+      border-top: 28px solid var(--gold-bright); filter: drop-shadow(0 4px 6px rgba(0,0,0,0.9));
       transition: transform 0.08s ease;
     }
     .wheel-pointer.tick { transform: translateX(-50%) rotate(-14deg); }
     .wheel-center-cap {
-      position: absolute;
-      width: 54px; height: 54px; border-radius: 50%;
-      z-index: 8;
+      position: absolute; width: 54px; height: 54px; border-radius: 50%; z-index: 8;
       background: radial-gradient(circle at 30% 30%, #FFF7D6, #D4A843 60%, #6E4F0D 100%);
-      border: 3px solid #FFF;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.8);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; cursor: pointer;
+      border: 3px solid #FFF; box-shadow: 0 4px 14px rgba(0,0,0,0.8);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer;
     }
-
     .btn-spin-mega {
       width: 100%; padding: 15px; border-radius: 15px; border: none;
       background: linear-gradient(135deg, #FFE89E 0%, #D4A843 50%, #B7791F 100%);
       color: var(--onyx); font-weight: 900; font-size: 15px; letter-spacing: 1px;
-      cursor: pointer; box-shadow: 0 8px 25px rgba(212,168,67,0.45);
-      text-transform: uppercase;
+      cursor: pointer; box-shadow: 0 8px 25px rgba(212,168,67,0.45); text-transform: uppercase;
     }
     .btn-spin-mega:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Trivia */
+    /* 8. Tarjeta VIP 10% Descuento Redes Sociales & Google Maps */
+    .promo-vip-card {
+      margin: 14px 16px 18px;
+      padding: 18px 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(212,168,67,0.24) 0%, rgba(25,18,14,0.98) 55%, rgba(16,185,129,0.18) 100%);
+      border: 1.5px solid var(--gold-bright);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+      position: relative;
+      overflow: hidden;
+    }
+    .social-grid-btns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 9px;
+      margin-top: 13px;
+    }
+    .social-action-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      padding: 11px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ivory);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,224,130,0.4);
+    }
+    .social-action-link.maps {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: var(--onyx);
+      border-color: transparent;
+      grid-column: 1 / -1;
+      font-size: 13px;
+    }
+
     .trivia-option {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 14px; background: var(--surface-elevated);
@@ -307,40 +423,31 @@
     .trivia-option.correct { border-color: #34D399; background: rgba(16,185,129,0.22); color: #A7F3D0; }
     .trivia-option.wrong { border-color: #F87171; background: rgba(239,68,68,0.18); color: #FECACA; }
 
-    /* Barra Flotante Inferior: Botón Llamar Mesero + 2 Módulos */
+    /* Dock Flotante Inferior */
     .bottom-dock {
       position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
       width: calc(100% - 24px); max-width: 456px; z-index: 200;
       display: flex; flex-direction: column; gap: 8px;
     }
     .floating-waiter-btn {
-      width: 100%;
-      border: none;
-      border-radius: 16px;
-      padding: 13px 16px;
+      width: 100%; border: none; border-radius: 16px; padding: 13px 16px;
       background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      color: var(--onyx);
-      font-weight: 800;
-      font-size: 13.5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      box-shadow: 0 10px 28px rgba(212,168,67,0.38);
+      color: var(--onyx); font-weight: 800; font-size: 13.5px;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; box-shadow: 0 10px 28px rgba(212,168,67,0.38);
     }
     .floating-waiter-btn.notified {
       background: linear-gradient(135deg, #10B981, #047857);
-      color: #FFFFFF;
-      box-shadow: 0 10px 28px rgba(16,185,129,0.42);
+      color: #FFFFFF; box-shadow: 0 10px 28px rgba(16,185,129,0.42);
+    }
+    .floating-waiter-btn.reminded {
+      background: linear-gradient(135deg, #F59E0B, #B45309);
+      color: #FFFFFF; box-shadow: 0 10px 28px rgba(245,158,11,0.45);
     }
     .nav-tabs-bar {
-      background: rgba(21,18,16,0.97);
-      border: 1px solid var(--silver-border);
-      border-radius: 16px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 6px;
-      backdrop-filter: blur(12px);
+      background: rgba(21,18,16,0.97); border: 1px solid var(--silver-border);
+      border-radius: 16px; display: grid; grid-template-columns: 1fr 1fr;
+      padding: 6px; backdrop-filter: blur(12px);
     }
     .tab-btn {
       background: none; border: none; color: var(--silver-muted);
@@ -348,12 +455,10 @@
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
     }
     .tab-btn.active {
-      color: var(--gold-bright);
-      background: rgba(212,168,67,0.16);
+      color: var(--gold-bright); background: rgba(212,168,67,0.16);
       box-shadow: inset 0 0 0 1px rgba(212,168,67,0.3);
     }
 
-    /* Modales y Celebración */
     .sheet-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.84);
       z-index: 500; display: none; align-items: flex-end; justify-content: center;
@@ -371,7 +476,7 @@
     .btn-gold-full {
       width: 100%; padding: 14px; border-radius: 13px; border: none;
       background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      color: var(--onyx); font-weight: 800; font-size: 13.5px; cursor: pointer; margin-top: 14px;
+      color: var(--onyx); font-weight: 800; font-size: 13.5px; cursor: pointer; margin-top: 12px;
     }
     .btn-silver-outline {
       width: 100%; padding: 12px; border-radius: 12px; background: transparent;
@@ -388,7 +493,6 @@
     .view-section.active { display: block; }
     .status-card { background: var(--surface); border: 1px solid var(--silver-border); border-radius: 18px; padding: 16px; margin: 14px 16px; }
 
-    /* Modal Premio Ganador Ruleta */
     .winner-modal {
       position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,0.88);
       display: none; align-items: center; justify-content: center; padding: 22px;
@@ -400,17 +504,15 @@
       background: radial-gradient(circle at 50% 0%, rgba(255,224,130,0.28), #171310 70%);
       border: 2px solid var(--gold-bright); border-radius: 24px; padding: 26px 20px;
       text-align: center; box-shadow: 0 0 50px rgba(212,168,67,0.5);
-      animation: popWinner 0.35s cubic-bezier(0.18, 1.25, 0.4, 1);
     }
-    @keyframes popWinner { from { transform: scale(0.65); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
     #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 950; }
     #toast {
-      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-130px);
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%) translateY(-160px);
       background: var(--surface-elevated); color: var(--ivory); border: 1px solid var(--gold-bright);
       padding: 12px 18px; border-radius: 13px; font-size: 12.5px; font-weight: 700;
       z-index: 9999; transition: transform 0.32s ease; max-width: 90%; text-align: center;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.8);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.85);
     }
     #toast.show { transform: translateX(-50%) translateY(0); }
     #fullLoader {
@@ -433,15 +535,15 @@
       <p id="loaderMsg" style="font-size:12px; color:var(--silver-muted); margin:0;">Preparando carta interactiva...</p>
     </div>
 
-    <header class="top-header">
-      <div class="brand-row">
-        <div>
-          <h1 class="brand-title" id="uiBrandName">CARNES & SALSAS</h1>
-          <div class="brand-sub" id="uiBrandSub">RESTAURANTE BAR</div>
-          <div class="brand-lema" id="uiBrandLema">El sabor que te gusta.</div>
-        </div>
-        <div class="mesa-pill tap-fx" id="uiMesaPill" onclick="abrirSelectorMesa()">MESA —</div>
-      </div>
+    <!-- 1. BARRA FIJA PERMANENTE: NOMBRE + MESA -->
+    <div class="fixed-brand-bar">
+      <h1 class="brand-title" id="uiBrandName">CARNES & SALSAS</h1>
+      <div class="mesa-pill tap-fx" id="uiMesaPill" onclick="abrirSelectorMesa()">MESA —</div>
+    </div>
+
+    <header class="sub-hero-header">
+      <div class="brand-sub" id="uiBrandSub">RESTAURANTE BAR</div>
+      <div class="brand-lema" id="uiBrandLema">El sabor que te gusta.</div>
       <div class="currency-note">
         <span id="uiCurrencyNote">Valores expresados en miles de pesos (COP)</span>
         <span class="vitrina-tag">✨ Carta Oficial</span>
@@ -453,7 +555,7 @@
       <div class="radar-dot"></div>
       <div style="flex:1;">
         <div style="font-size:13px; font-weight:800; color:#6EE7B7;" id="waiterBannerTitle">¡Mesero notificado! En camino a tu mesa</div>
-        <div style="font-size:11.5px; color:var(--silver);" id="waiterBannerSub">Este aviso se cerrará automáticamente cuando el mesero te atienda.</div>
+        <div style="font-size:11.5px; color:var(--silver);" id="waiterBannerSub">Permanecerá activo hasta que el mesero te atienda en la mesa.</div>
       </div>
     </div>
 
@@ -462,21 +564,21 @@
       <div class="sticky-nav">
         <div class="search-box">
           <span class="search-icon">🔍</span>
-          <input type="text" id="searchInput" placeholder="Antójate: churrasco, patacón, pasta, cóctel..." oninput="renderMenu()" />
+          <input type="search" id="searchInput" autocomplete="off" placeholder="Buscar en toda la carta: churrasco, patacón, pasta..." />
+          <button type="button" class="search-clear" id="btnClearSearch" onclick="limpiarBusqueda()">✕</button>
         </div>
         <div class="cat-pills" id="catPills"></div>
       </div>
 
+      <!-- 3. EJECUTIVO SOLO CON EL DÍA ACTUAL Y SIN OJITOS -->
       <div class="ejecutivo-hero tap-fx" id="ejecutivoHero" style="display:none;" onclick="abrirVitrinaEjecutivo()">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <span class="mkt-badge" id="uiHorarioEjec">EJECUTIVO DEL DÍA</span>
+          <span class="mkt-badge" id="uiHorarioEjec">EJECUTIVO DE HOY</span>
           <span class="neuro-price" id="uiPrecioEjec" style="font-size:29px;">18</span>
         </div>
         <h3 style="font-family:'Cormorant Garamond',serif; font-size:24px; margin:8px 0 4px;" id="uiTituloEjec">Almuerzo Ejecutivo del Día</h3>
         <p style="font-size:12.5px; color:var(--silver); margin:0 0 12px; line-height:1.45;" id="uiIncluyeEjec"></p>
-        <div style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--gold-bright);">
-          👀 VER OPCIONES DE HOY PARA ELEGIR →
-        </div>
+        <div class="ejec-cta-btn">VER OPCIONES DE HOY PARA ELEGIR →</div>
       </div>
 
       <div id="featuredWrapper" style="display:none;">
@@ -487,7 +589,7 @@
       <div class="menu-container" id="menuContainer"></div>
     </main>
 
-    <!-- MÓDULO 2: MESA VIVA (RULETA REAL + LUCES + TRIVIA) -->
+    <!-- MÓDULO 2: MESA VIVA (RULETA REAL + TRIVIA + PROMO 10% REDES/MAPS) -->
     <section id="viewJuegos" class="view-section">
       <div class="section-heading">
         <h2 id="uiTituloRuleta">Ruleta Show Carnes & Salsas</h2>
@@ -509,6 +611,14 @@
         </button>
       </div>
 
+      <!-- 8. TARJETA PROMOCIONAL 10% DESCUENTO REDES SOCIALES Y GOOGLE MAPS (EDITABLE EN SHEETS) -->
+      <div class="promo-vip-card" id="promoRedesCard" style="display:none;">
+        <span class="mkt-badge" id="uiPromoBadge">🎁 BENEFICIO EXCLUSIVO EN MESA</span>
+        <h3 style="font-family:'Cormorant Garamond',serif; font-size:24px; margin:9px 0 6px; color:var(--gold-bright);" id="uiPromoTitulo">¡Llévate el 10% de Descuento!</h3>
+        <p style="font-size:13px; color:var(--ivory); line-height:1.48; margin:0;" id="uiPromoTexto"></p>
+        <div class="social-grid-btns" id="uiPromoBotones"></div>
+      </div>
+
       <div class="status-card" id="triviaCard">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <h3 style="font-family:'Cormorant Garamond',serif; font-size:23px; margin:0; color:var(--gold-bright);" id="uiTituloTrivia">Trivia del Buen Paladar</h3>
@@ -521,11 +631,11 @@
       </div>
     </section>
 
-    <!-- DOCK FLOTANTE: BOTÓN LLAMAR MESERO + 2 TABS -->
+    <!-- DOCK FLOTANTE: BOTÓN LLAMAR / RECORDAR MESERO + 2 TABS -->
     <div class="bottom-dock">
-      <button class="floating-waiter-btn tap-fx" id="btnWaiterFloat" onclick="abrirModalLlamarMesero()">
-        <span id="btnWaiterLeft">🛎️ ¿Ya sabes qué pedir? Llamar Mesero</span>
-        <span id="btnWaiterRight" style="font-size:12px; background:rgba(0,0,0,0.18); padding:4px 9px; border-radius:99px;">Solicitar →</span>
+      <button class="floating-waiter-btn tap-fx" id="btnWaiterFloat" onclick="accionBotonFlotanteMesero()">
+        <span id="btnWaiterLeft">🛎️ Llamar Mesero a mi Mesa</span>
+        <span id="btnWaiterRight" style="font-size:12px; background:rgba(0,0,0,0.2); padding:4px 10px; border-radius:99px;">Solicitar →</span>
       </button>
 
       <nav class="nav-tabs-bar" id="navTabsBar">
@@ -539,7 +649,7 @@
       <div class="bottom-sheet" id="modalDetalleContent"></div>
     </div>
 
-    <!-- Modal Llamar Mesero con motivo rápido -->
+    <!-- Modal Llamar Mesero (Sin opción de pedir cuenta) -->
     <div class="sheet-backdrop" id="modalMesero" onclick="if(event.target===this)cerrarModal('modalMesero')">
       <div class="bottom-sheet" id="modalMeseroContent"></div>
     </div>
@@ -568,7 +678,11 @@
     let idxTrivia = 0, rachaTrivia = 0, triviaRespondida = false;
     let pollTimer = null, syncEnCurso = false, audioCtx = null;
 
-    // Estado de la Ruleta Física Canvas
+    // 6. Control anti-bug de carrera entre envío de alerta nueva y polling viejo
+    let lockEnvioAlertaHasta = 0;
+    let alertaConfirmadaPorServidor = false;
+    let ultimoRecordatorioTs = 0;
+
     let anguloActual = 0, girandoRuleta = false;
     const COLORES_RULETA = ['#8B1E1E', '#1D1815', '#B7791F', '#29211C', '#991B1B', '#161311', '#C6922C', '#241C18'];
 
@@ -578,7 +692,7 @@
       t.innerText = msg;
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3300);
     }
 
     function feedbackVibra(ms = 18) {
@@ -596,6 +710,11 @@
         o.connect(g); g.connect(audioCtx.destination);
         o.start(); o.stop(audioCtx.currentTime + dur + 0.01);
       } catch (e) {}
+    }
+
+    // Normalizador sin tildes para que el buscador encuentre siempre cualquier texto
+    function normalizarTextoBusqueda(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     }
 
     function abrirModal(id) { feedbackVibra(15); document.getElementById(id).classList.add('open'); }
@@ -645,11 +764,38 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       inicializarBombillosLED();
+
+      // 2. Eventos robustos de búsqueda en tiempo real en cualquier teclado móvil
+      const inpSearch = document.getElementById('searchInput');
+      const dispararFiltro = () => {
+        const val = inpSearch.value;
+        document.getElementById('btnClearSearch').style.display = val.length > 0 ? 'flex' : 'none';
+        renderMenu();
+      };
+      inpSearch.addEventListener('input', dispararFiltro);
+      inpSearch.addEventListener('keyup', dispararFiltro);
+      inpSearch.addEventListener('search', dispararFiltro);
+
       const params = new URLSearchParams(window.location.search);
       mesaActual = (params.get('mesa') || localStorage.getItem('cys_mesa') || '').replace(/^MESA\s*/i, '').trim();
       await cargarCartaInicial();
       programarPollingEstado(7000);
     });
+
+    function limpiarBusqueda() {
+      const inp = document.getElementById('searchInput');
+      inp.value = '';
+      document.getElementById('btnClearSearch').style.display = 'none';
+      renderMenu();
+      inp.focus();
+    }
+
+    function obtenerNombreDiaHoyTexto() {
+      const dias = ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'];
+      const dServidor = String(configApp.jornada?.diaHoy || '').trim().toUpperCase();
+      const mapaTilde = { MIERCOLES: 'MIÉRCOLES', SABADO: 'SÁBADO' };
+      return mapaTilde[dServidor] || dServidor || dias[new Date().getDay()];
+    }
 
     async function cargarCartaInicial() {
       try {
@@ -676,13 +822,17 @@
           document.getElementById('uiSubRuleta').innerText = configApp.subtituloRuleta || '¡Gira la ruleta en grupo y descubre el reto!';
           document.getElementById('uiTituloTrivia').innerText = configApp.tituloTrivia || 'Trivia del Buen Paladar';
           dibujarRuletaCanvas();
+          renderTarjetaPromoRedes();
           mostrarTrivia();
         }
 
+        // 3. Ejecutivo: mostrar únicamente el día actual en el que estamos
         const heroEjec = document.getElementById('ejecutivoHero');
         if (ejecutivoData.length > 0 && (configApp.jornada?.ejecutivoDisponible || configApp.jornada?.turnoDestacado === 'EJECUTIVO')) {
           heroEjec.style.display = 'block';
-          document.getElementById('uiHorarioEjec').innerText = 'EJECUTIVO · ' + (configApp.horarioEjecutivoTexto || '');
+          const diaHoyTexto = obtenerNombreDiaHoyTexto();
+          const rangoHoras = configApp.rangoHorasEjecutivo || (String(configApp.horarioEjecutivoTexto || '').split('·')[1] || '11:00 a 16:00').trim();
+          document.getElementById('uiHorarioEjec').innerText = `EJECUTIVO · ${diaHoyTexto} · ${rangoHoras}`;
           document.getElementById('uiPrecioEjec').innerText = configApp.precioEjecutivoCarta || '';
           document.getElementById('uiTituloEjec').innerText = configApp.tituloEjecutivo || 'Almuerzo Ejecutivo del Día';
           document.getElementById('uiIncluyeEjec').innerText = configApp.incluyeEjecutivo || '';
@@ -695,7 +845,8 @@
         } else {
           localStorage.setItem('cys_mesa', mesaActual);
           document.getElementById('uiMesaPill').innerText = 'MESA ' + mesaActual;
-          actualizarUIEstadoMesero();
+          alertaConfirmadaPorServidor = tieneLlamadoActivo();
+          actualizarUIEstadoMesero(false);
         }
 
         construirCategorias();
@@ -706,108 +857,203 @@
       }
     }
 
+    // 8. Renderizar Tarjeta Editable 10% Descuento por Redes Sociales & Google Maps
+    function renderTarjetaPromoRedes() {
+      const card = document.getElementById('promoRedesCard');
+      const promo = configApp.promoRedes || {
+        activa: true,
+        titulo: '¡Llévate el 10% de Descuento!',
+        texto: 'Síguenos en nuestras redes sociales y califícanos con 5 estrellas en Google Maps. Muéstrale al mesero o en caja al momento de pagar y recibe tu 10% de descuento.',
+        urlMaps: '',
+        urlInstagram: '',
+        urlFacebook: '',
+        urlTiktok: ''
+      };
+      if (promo.activa === false) { card.style.display = 'none'; return; }
+      card.style.display = 'block';
+      document.getElementById('uiPromoTitulo').innerText = promo.titulo || '¡Llévate el 10% de Descuento!';
+      document.getElementById('uiPromoTexto').innerText = promo.texto || '';
+
+      const botones = [];
+      if (promo.urlMaps) botones.push(`<a class="social-action-link maps tap-fx" href="${promo.urlMaps}" target="_blank" rel="noopener">⭐ Calificar en Google Maps</a>`);
+      if (promo.urlInstagram) botones.push(`<a class="social-action-link tap-fx" href="${promo.urlInstagram}" target="_blank" rel="noopener">📸 Instagram</a>`);
+      if (promo.urlFacebook) botones.push(`<a class="social-action-link tap-fx" href="${promo.urlFacebook}" target="_blank" rel="noopener">👍 Facebook</a>`);
+      if (promo.urlTiktok) botones.push(`<a class="social-action-link tap-fx" href="${promo.urlTiktok}" target="_blank" rel="noopener">🎵 TikTok</a>`);
+
+      document.getElementById('uiPromoBotones').innerHTML = botones.length
+        ? botones.join('')
+        : `<div style="grid-column:1/-1;font-size:11.5px;color:var(--gold-bright);font-weight:700;text-align:center;padding-top:4px;">✨ Pregunta en caja por nuestras redes oficiales y Google Maps</div>`;
+    }
+
     // =====================================================================
-    // ESTADO PERSISTENTE EN VIVO DEL LLAMADO AL MESERO
+    // 5, 6 y 7. LLAMADO AL MESERO SIN BUG DE CARRERA + RECORDATORIO CON CONTADOR
     // =====================================================================
     function tieneLlamadoActivo() {
       const a = String(mesaInfoServidor?.alerta || '').trim();
-      return a === 'LLAMAR_MESERO' || a === 'PEDIR_CUENTA';
+      return a === 'LLAMAR_MESERO';
     }
 
-    function actualizarUIEstadoMesero() {
+    function extraerNivelRecordatorio(detalle) {
+      const m = String(detalle || '').match(/RECORDATORIO\s*x(\d+)/i);
+      return m ? Number(m[1]) : 0;
+    }
+
+    function actualizarUIEstadoMesero(permitirAvisoAtendido = true) {
       const banner = document.getElementById('waiterLiveBanner');
       const btn = document.getElementById('btnWaiterFloat');
       const left = document.getElementById('btnWaiterLeft');
       const right = document.getElementById('btnWaiterRight');
       const activo = tieneLlamadoActivo();
+      const nivelRec = extraerNivelRecordatorio(mesaInfoServidor?.detalleAlerta);
 
       if (activo) {
-        const esCuenta = mesaInfoServidor.alerta === 'PEDIR_CUENTA';
         banner.classList.add('show');
-        document.getElementById('waiterBannerTitle').innerText = esCuenta
-          ? `🧾 Solicitud de cuenta enviada · Mesa ${mesaActual}`
-          : `🛎️ ¡Mesero notificado! En camino a Mesa ${mesaActual}`;
-        document.getElementById('waiterBannerSub').innerText = `${mesaInfoServidor.detalleAlerta || 'Solicitud activa'} · Permanecerá en pantalla hasta que te asistan.`;
+        banner.classList.toggle('urgent', nivelRec > 0);
+        btn.classList.toggle('notified', nivelRec === 0);
+        btn.classList.toggle('reminded', nivelRec > 0);
 
-        btn.classList.add('notified');
-        left.innerText = esCuenta ? `✓ Cuenta solicitada (Mesa ${mesaActual})` : `✓ Mesero en camino a Mesa ${mesaActual}`;
+        document.getElementById('waiterBannerTitle').innerText = nivelRec > 0
+          ? `⚡ Recordatorio #${nivelRec} enviado · Mesa ${mesaActual}`
+          : `🛎️ ¡Mesero notificado! En camino a Mesa ${mesaActual}`;
+        document.getElementById('waiterBannerSub').innerText = `${mesaInfoServidor.detalleAlerta || 'Solicitud activa'} · Se apagará cuando el mesero asista.`;
+
+        left.innerText = nivelRec > 0
+          ? `⚡ Recordatorio enviado (${nivelRec}) · Mesa ${mesaActual}`
+          : `✓ Mesero en camino a Mesa ${mesaActual}`;
         right.innerText = 'Recordar 🔔';
         programarPollingEstado(4500);
       } else {
-        const estabaActivo = banner.classList.contains('show');
-        banner.classList.remove('show');
-        btn.classList.remove('notified');
+        banner.classList.remove('show', 'urgent');
+        btn.classList.remove('notified', 'reminded');
         left.innerText = mesaActual ? `🛎️ Llamar Mesero a Mesa ${mesaActual}` : '🛎️ Llamar Mesero a mi Mesa';
         right.innerText = 'Solicitar →';
-        if (estabaActivo) {
+
+        // 6. Solo mostrar "atendido" si realmente había una alerta confirmada en servidor y no estamos enviando una nueva
+        if (permitirAvisoAtendido && alertaConfirmadaPorServidor && Date.now() > lockEnvioAlertaHasta) {
+          alertaConfirmadaPorServidor = false;
           playTone(880, 0.12, 'triangle', 0.15);
-          showToast('✨ ¡El mesero marcó tu solicitud como atendida!');
+          showToast('✨ ¡El mesero ya atendió tu mesa!');
           programarPollingEstado(8000);
         }
       }
     }
 
-    function abrirModalLlamarMesero() {
+    function accionBotonFlotanteMesero() {
       feedbackVibra(25);
       playTone(640, 0.05);
       if (!mesaActual) return abrirSelectorMesa(true);
 
+      // 7. Si ya hay solicitud activa y tocan "Recordar 🔔", envía recordatorio directo manteniendo prioridad FIFO
+      if (tieneLlamadoActivo()) {
+        if (Date.now() - ultimoRecordatorioTs < 8000) {
+          return showToast('⚡ Tu recordatorio ya fue resaltado en la pantalla del mesero.');
+        }
+        enviarRecordatorioPrioritario();
+        return;
+      }
+      abrirModalLlamarMesero();
+    }
+
+    function abrirModalLlamarMesero() {
+      if (!mesaActual) return abrirSelectorMesa(true);
+      // 5. Sin opción de "Solicitar la cuenta" (se paga directamente en caja)
       document.getElementById('modalMeseroContent').innerHTML = `
         <div class="sheet-handle"></div>
         <span class="mkt-badge">ATENCIÓN EN MESA ${mesaActual}</span>
         <h3 style="font-family:'Cormorant Garamond',serif; font-size:26px; margin:8px 0 6px;">¿En qué te podemos atender?</h3>
-        <p style="font-size:12.5px; color:var(--silver-muted); margin:0 0 14px;">Toca una opción y avisaremos de inmediato al equipo de servicio:</p>
+        <p style="font-size:12.5px; color:var(--silver-muted); margin:0 0 12px;">Toca una opción para avisar de inmediato a tu mesero:</p>
 
-        <button class="btn-gold-full tap-fx" onclick="enviarLlamadoMesero('LLAMAR_MESERO', 'Listos para ordenar pedido')">
+        <button class="btn-gold-full tap-fx" onclick="enviarLlamadoMesero('Listos para ordenar pedido')">
           🥩 ¡Ya elegimos! Tomar nuestro pedido
         </button>
-        <button class="btn-silver-outline tap-fx" style="border-color:rgba(255,224,130,0.45); color:var(--ivory);" onclick="enviarLlamadoMesero('LLAMAR_MESERO', 'Deseamos pedir bebidas / adición')">
+        <button class="btn-silver-outline tap-fx" style="border-color:rgba(255,224,130,0.45); color:var(--ivory);" onclick="enviarLlamadoMesero('Deseamos pedir bebidas o adición')">
           🍻 Pedir bebidas o algo adicional
         </button>
-        <button class="btn-silver-outline tap-fx" style="border-color:rgba(52,211,153,0.45); color:#A7F3D0;" onclick="enviarLlamadoMesero('PEDIR_CUENTA', 'Solicitan la cuenta en la mesa')">
-          🧾 Solicitar la cuenta
+        <button class="btn-silver-outline tap-fx" onclick="enviarLlamadoMesero('Consulta o asistencia en la mesa')">
+          🙋‍♂️ Necesitamos asistencia en la mesa
         </button>
         <button class="btn-silver-outline tap-fx" onclick="cerrarModal('modalMesero')">Cancelar</button>
       `;
       abrirModal('modalMesero');
     }
 
-    async function enviarLlamadoMesero(tipoAlerta, motivo) {
+    async function enviarLlamadoMesero(motivo) {
       feedbackVibra([30, 40, 30]);
       playTone(784, 0.1, 'triangle', 0.18);
       cerrarModal('modalMesero');
 
-      // Estado optimista inmediato para que el cliente sienta respuesta instantánea
-      mesaInfoServidor.alerta = tipoAlerta;
-      mesaInfoServidor.detalleAlerta = motivo + ' (Enviando...)';
-      actualizarUIEstadoMesero();
+      // 6. Bloqueamos durante 8 segundos cualquier polling viejo que venga en camino para evitar falso mensaje de "atendido"
+      lockEnvioAlertaHasta = Date.now() + 8000;
+      alertaConfirmadaPorServidor = false;
+
+      mesaInfoServidor.alerta = 'LLAMAR_MESERO';
+      mesaInfoServidor.detalleAlerta = motivo + ' (Notificando...)';
+      actualizarUIEstadoMesero(false);
 
       try {
-        const res = await apiPost({ action: 'alerta_servicio', mesa: mesaActual, tipoAlerta, detalle: motivo });
+        const res = await apiPost({
+          action: 'alerta_servicio',
+          mesa: mesaActual,
+          tipoAlerta: 'LLAMAR_MESERO',
+          esRecordatorio: false,
+          detalle: motivo
+        });
         if (res.estado === 'exito') {
-          mesaInfoServidor = res.mesaInfo || { numero: mesaActual, alerta: tipoAlerta, detalleAlerta: motivo + ' · ' + (res.horaAlerta || '') };
-          actualizarUIEstadoMesero();
-          showToast('🛎️ ¡Equipo notificado! Ya van hacia tu mesa.');
+          mesaInfoServidor = res.mesaInfo || { numero: mesaActual, alerta: 'LLAMAR_MESERO', detalleAlerta: motivo };
+          alertaConfirmadaPorServidor = true;
+          lockEnvioAlertaHasta = Date.now() + 2500;
+          actualizarUIEstadoMesero(false);
+          showToast('🛎️ ¡Mesero notificado! Ya va en camino.');
         } else {
           mesaInfoServidor.alerta = '';
-          actualizarUIEstadoMesero();
+          actualizarUIEstadoMesero(false);
           showToast(res.mensaje || 'No se pudo notificar.');
         }
       } catch (e) {
         mesaInfoServidor.alerta = '';
-        actualizarUIEstadoMesero();
+        actualizarUIEstadoMesero(false);
         showToast('Señal débil. Toca nuevamente para llamar al mesero.');
       }
     }
 
+    async function enviarRecordatorioPrioritario() {
+      ultimoRecordatorioTs = Date.now();
+      lockEnvioAlertaHasta = Date.now() + 8000;
+      feedbackVibra([40, 50, 40]);
+      playTone(988, 0.12, 'triangle', 0.2);
+
+      try {
+        const res = await apiPost({
+          action: 'alerta_servicio',
+          mesa: mesaActual,
+          tipoAlerta: 'LLAMAR_MESERO',
+          esRecordatorio: true,
+          detalle: 'Cliente recuerda atención pendiente'
+        });
+        if (res.estado === 'exito') {
+          mesaInfoServidor = res.mesaInfo || mesaInfoServidor;
+          alertaConfirmadaPorServidor = true;
+          lockEnvioAlertaHasta = Date.now() + 2500;
+          actualizarUIEstadoMesero(false);
+          showToast('⚡ ¡Recordatorio urgente enviado al equipo!');
+        }
+      } catch (e) {
+        showToast('Señal débil al enviar recordatorio.');
+      }
+    }
+
     async function sincronizarEstadoMesa() {
-      if (syncEnCurso || !mesaActual) return;
+      if (syncEnCurso || !mesaActual || Date.now() < lockEnvioAlertaHasta) return;
       syncEnCurso = true;
+      const inicioPeticion = Date.now();
       try {
         const res = await apiPost({ action: 'estado_mesa', mesa: mesaActual }, 9000);
+        // Si durante esta petición el cliente tocó llamar mesero, descartamos la respuesta vieja
+        if (inicioPeticion < lockEnvioAlertaHasta || Date.now() < lockEnvioAlertaHasta) return;
         if (res.estado === 'exito' && res.mesaInfo) {
           mesaInfoServidor = res.mesaInfo;
-          actualizarUIEstadoMesero();
+          if (tieneLlamadoActivo()) alertaConfirmadaPorServidor = true;
+          actualizarUIEstadoMesero(true);
         }
       } catch (e) {}
       finally { syncEnCurso = false; }
@@ -818,7 +1064,7 @@
       document.getElementById('modalMesaSelContent').innerHTML = `
         <div class="sheet-handle"></div>
         <h3 style="font-family:'Cormorant Garamond',serif; font-size:25px; margin:0 0 6px;">¿En qué mesa te encuentras?</h3>
-        <p style="font-size:12px; color:var(--silver-muted); margin:0 0 12px;">Selecciona el número de tu mesa para poder solicitar atención del mesero:</p>
+        <p style="font-size:12px; color:var(--silver-muted); margin:0 0 12px;">Selecciona tu mesa para poder llamar al mesero:</p>
         <div style="max-height:52vh; overflow-y:auto;">
           ${items.map(m => `
             <div class="opt-choice tap-fx" style="${String(m.numero) === String(mesaActual) ? 'border-color:var(--gold-bright);background:rgba(212,168,67,0.16);' : ''}" onclick="seleccionarMesaManual('${m.numero}')">
@@ -839,14 +1085,16 @@
       url.searchParams.set('mesa', mesaActual);
       window.history.replaceState({}, '', url.toString());
       document.getElementById('uiMesaPill').innerText = 'MESA ' + mesaActual;
+      alertaConfirmadaPorServidor = false;
+      mesaInfoServidor = { numero: mesaActual, alerta: '' };
       cerrarModal('modalMesaSel');
-      actualizarUIEstadoMesero();
+      actualizarUIEstadoMesero(false);
       sincronizarEstadoMesa();
       showToast('📍 Ubicado en Mesa ' + mesaActual);
     }
 
     // =====================================================================
-    // RENDER DE VITRINA GASTRONÓMICA
+    // 2 y 4. BUSCADOR GLOBAL + SECCIONES EN PÁGINAS HORIZONTALES DE 4 TARJETAS
     // =====================================================================
     function construirCategorias() {
       const cats = ['TODAS', ...new Set(menuData.map(p => p.tipo))];
@@ -855,7 +1103,12 @@
         `<button class="cat-pill tap-fx ${c === categoriaActiva ? 'active' : ''}" onclick="filtrarCategoria('${c.replace(/'/g, "\\'")}')">${c}</button>`
       ).join('');
     }
-    function filtrarCategoria(cat) { feedbackVibra(12); categoriaActiva = cat; construirCategorias(); renderMenu(); }
+    function filtrarCategoria(cat) {
+      feedbackVibra(12);
+      categoriaActiva = cat;
+      construirCategorias();
+      renderMenu();
+    }
 
     function renderDestacados() {
       const dest = menuData.filter(p => p.destacado), wrap = document.getElementById('featuredWrapper');
@@ -877,49 +1130,137 @@
         </div>`).join('');
     }
 
-    function renderMenu() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase(), cont = document.getElementById('menuContainer');
-      if (categoriaActiva === 'Adiciones') {
-        const ads = adicionesData.filter(a => !q || a.nombre.toLowerCase().includes(q));
-        cont.innerHTML = `<h3 class="cat-block-title">Adiciones & Acompañamientos</h3>` + ads.map(a => `
-          <div class="dish-card tap-fx" onclick="abrirModalLlamarMesero()">
-            <div class="dish-body">
-              <div><h4 class="dish-title">${a.nombre}</h4><p class="dish-desc">Pídela a tu mesero para acompañar tu plato fuerte.</p></div>
-              <span class="neuro-price">+${a.precioCarta}</span>
+    function partirEnPaginasDe4(arr) {
+      const paginas = [];
+      for (let i = 0; i < arr.length; i += 4) paginas.push(arr.slice(i, i + 4));
+      return paginas;
+    }
+
+    function htmlTarjetaPlato(p) {
+      return `
+        <div class="dish-card tap-fx ${p.destacado || p.etiqueta ? 'highlight-frame' : ''}" onclick="abrirDetallePlato('${p.id}')">
+          <div class="dish-body">
+            <div>
+              ${renderEtiquetaSegura(p.etiqueta)}
+              <h4 class="dish-title">${p.nombre}</h4>
+              <p class="dish-desc">${p.descripcion}</p>
             </div>
-            <div class="dish-media"><div class="img-fallback">➕</div></div>
-          </div>`).join('');
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span class="neuro-price">${p.precioCarta > 0 ? p.precioCarta : ''}</span>
+              <span style="font-size:11px; color:var(--gold); font-weight:700;">Ver opciones ›</span>
+            </div>
+          </div>
+          <div class="dish-media">
+            ${renderImgSegura(p.imagen, p.nombre, 'width:100%;height:100%;object-fit:cover;')}
+            <span class="eye-pill">Ver</span>
+          </div>
+        </div>`;
+    }
+
+    function renderMenu() {
+      const qRaw = document.getElementById('searchInput')?.value || '';
+      const q = normalizarTextoBusqueda(qRaw);
+      const cont = document.getElementById('menuContainer');
+
+      // Ocultar destacados cuando se está escribiendo en el buscador para que el resultado suba de inmediato
+      const wrapDest = document.getElementById('featuredWrapper');
+      if (wrapDest && menuData.some(p => p.destacado)) {
+        wrapDest.style.display = q ? 'none' : 'block';
+      }
+
+      // 2. Si el usuario escribe en el buscador, buscamos en TODA la carta sin quedar atrapados en una categoría
+      const catEfectiva = q ? 'TODAS' : categoriaActiva;
+
+      if (catEfectiva === 'Adiciones') {
+        const ads = adicionesData.filter(a => !q || normalizarTextoBusqueda(a.nombre).includes(q));
+        const paginasAd = partirEnPaginasDe4(ads);
+        cont.innerHTML = `
+          <section class="cat-section-box">
+            <div class="cat-header-row">
+              <h3 class="cat-block-title">➕ Adiciones & Acompañamientos</h3>
+              <span class="cat-count-badge">${ads.length} opciones${paginasAd.length > 1 ? ' · Desliza →' : ''}</span>
+            </div>
+            <div class="cat-pages-track">
+              ${paginasAd.map(pag => `
+                <div class="cat-page-col ${paginasAd.length > 1 ? 'has-more' : ''}">
+                  ${pag.map(a => `
+                    <div class="dish-card tap-fx" onclick="accionBotonFlotanteMesero()">
+                      <div class="dish-body">
+                        <div><h4 class="dish-title">${a.nombre}</h4><p class="dish-desc">Pídela a tu mesero para acompañar tu plato.</p></div>
+                        <span class="neuro-price">+${a.precioCarta}</span>
+                      </div>
+                      <div class="dish-media"><div class="img-fallback">➕</div></div>
+                    </div>`).join('')}
+                </div>`).join('')}
+            </div>
+            ${paginasAd.length > 1 ? `<div class="page-dots-row">⇄ Desliza hacia la izquierda para ver más (${paginasAd.length} bloques)</div>` : ''}
+          </section>`;
         return;
       }
 
-      const filtrados = menuData.filter(p =>
-        (categoriaActiva === 'TODAS' || p.tipo === categoriaActiva) &&
-        (!q || p.nombre.toLowerCase().includes(q) || p.descripcion.toLowerCase().includes(q))
-      );
+      const filtrados = menuData.filter(p => {
+        const coincideCat = catEfectiva === 'TODAS' || p.tipo === catEfectiva;
+        if (!coincideCat) return false;
+        if (!q) return true;
+        const bolsa = normalizarTextoBusqueda(`${p.nombre} ${p.descripcion} ${p.tipo} ${p.etiqueta} ${p.variantesRaw}`);
+        return bolsa.includes(q);
+      });
+
       const grupos = {};
       filtrados.forEach(p => { (grupos[p.tipo] = grupos[p.tipo] || []).push(p); });
 
-      cont.innerHTML = Object.keys(grupos).map(cat => `
-        <h3 class="cat-block-title">${cat}</h3>
-        ${grupos[cat].map(p => `
-          <div class="dish-card tap-fx ${p.destacado || p.etiqueta ? 'highlight-frame' : ''}" onclick="abrirDetallePlato('${p.id}')">
-            <div class="dish-body">
-              <div>
-                ${renderEtiquetaSegura(p.etiqueta)}
-                <h4 class="dish-title">${p.nombre}</h4>
-                <p class="dish-desc">${p.descripcion}</p>
-              </div>
-              <div style="display:flex; align-items:center; justify-content:space-between;">
-                <span class="neuro-price">${p.precioCarta > 0 ? p.precioCarta : ''}</span>
-                <span style="font-size:11px; color:var(--gold); font-weight:700;">Ver opciones ›</span>
-              </div>
+      // Si hay búsqueda activa, incluir también adiciones que coincidan
+      const adsCoincidentes = q ? adicionesData.filter(a => normalizarTextoBusqueda(a.nombre).includes(q)) : [];
+
+      if (!Object.keys(grupos).length && !adsCoincidentes.length) {
+        cont.innerHTML = `
+          <div class="status-card" style="text-align:center;padding:26px 16px;">
+            <div style="font-size:32px;margin-bottom:8px;">🔍</div>
+            <div style="font-weight:700;margin-bottom:6px;">No encontramos "${qRaw}"</div>
+            <div style="font-size:12px;color:var(--silver-muted);margin-bottom:12px;">Prueba con otra palabra clave o explora todas las secciones.</div>
+            <button class="btn-gold-full tap-fx" style="max-width:220px;margin:0 auto;" onclick="limpiarBusqueda()">Ver toda la carta</button>
+          </div>`;
+        return;
+      }
+
+      let htmlSecciones = Object.keys(grupos).map(cat => {
+        const itemsCat = grupos[cat];
+        const paginas = partirEnPaginasDe4(itemsCat);
+        const multi = paginas.length > 1;
+        return `
+          <section class="cat-section-box">
+            <div class="cat-header-row">
+              <h3 class="cat-block-title">✦ ${cat}</h3>
+              <span class="cat-count-badge">${itemsCat.length} plato${itemsCat.length === 1 ? '' : 's'}${multi ? ' · Desliza →' : ''}</span>
             </div>
-            <div class="dish-media">
-              ${renderImgSegura(p.imagen, p.nombre, 'width:100%;height:100%;object-fit:cover;')}
-              <span class="eye-pill">Ver</span>
+            <div class="cat-pages-track">
+              ${paginas.map(pag => `
+                <div class="cat-page-col ${multi ? 'has-more' : ''}">
+                  ${pag.map(p => htmlTarjetaPlato(p)).join('')}
+                </div>`).join('')}
             </div>
-          </div>`).join('')}
-      `).join('');
+            ${multi ? `<div class="page-dots-row">⇄ Desliza a la izquierda para ver más de ${cat} (${paginas.length} páginas)</div>` : ''}
+          </section>`;
+      }).join('');
+
+      if (adsCoincidentes.length) {
+        htmlSecciones += `
+          <section class="cat-section-box">
+            <div class="cat-header-row">
+              <h3 class="cat-block-title">➕ Adiciones encontradas</h3>
+              <span class="cat-count-badge">${adsCoincidentes.length}</span>
+            </div>
+            <div class="cat-page-col">
+              ${adsCoincidentes.map(a => `
+                <div class="dish-card tap-fx" onclick="accionBotonFlotanteMesero()">
+                  <div class="dish-body"><div><h4 class="dish-title">${a.nombre}</h4></div><span class="neuro-price">+${a.precioCarta}</span></div>
+                  <div class="dish-media"><div class="img-fallback">➕</div></div>
+                </div>`).join('')}
+            </div>
+          </section>`;
+      }
+
+      cont.innerHTML = htmlSecciones;
     }
 
     function abrirDetallePlato(id) {
@@ -955,7 +1296,7 @@
             ${adsSugeridas.slice(0, 5).map(a => `<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;color:var(--silver);"><span>+ ${a.nombre}</span><strong style="color:var(--gold-bright);">+${a.precioCarta}</strong></div>`).join('')}
           </div>` : ''}
 
-        <button class="btn-gold-full tap-fx" onclick="cerrarModal('modalDetalle');abrirModalLlamarMesero();">
+        <button class="btn-gold-full tap-fx" onclick="cerrarModal('modalDetalle');accionBotonFlotanteMesero();">
           🛎️ ¡LO QUIERO! LLAMAR AL MESERO
         </button>
         <button class="btn-silver-outline tap-fx" onclick="cerrarModal('modalDetalle')">Seguir viendo la carta</button>
@@ -966,9 +1307,10 @@
     function abrirVitrinaEjecutivo() {
       const pasos = ['1. SOPA O CREMA', '2. PRINCIPIO', '3. CARNE / PROTEÍNA', '4. SOBREMESA'];
       const grupos = pasos.map(paso => ({ paso, items: ejecutivoData.filter(e => e.paso === paso) })).filter(g => g.items.length > 0);
+      const diaHoyTexto = obtenerNombreDiaHoyTexto();
       document.getElementById('modalDetalleContent').innerHTML = `
         <div class="sheet-handle"></div>
-        <span class="mkt-badge">MENÚ DEL DÍA · ${configApp.jornada?.diaHoy || 'HOY'}</span>
+        <span class="mkt-badge">MENÚ DE HOY · ${diaHoyTexto}</span>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
           <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;margin:0;">${configApp.tituloEjecutivo || 'Ejecutivo del Día'}</h3>
           <span class="neuro-price" style="font-size:30px;">${configApp.precioEjecutivoCarta || ''}</span>
@@ -979,7 +1321,7 @@
             <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);margin-bottom:7px;">${g.paso}</div>
             ${g.items.map(it => `<div style="display:flex;justify-content:space-between;padding:6px 10px;background:var(--surface-elevated);border-radius:9px;margin-bottom:5px;font-size:12.5px;"><span>• ${it.opcion}</span>${it.extraCarta > 0 ? `<strong style="color:var(--gold-bright);">+${it.extraCarta}</strong>` : ''}</div>`).join('')}
           </div>`).join('')}
-        <button class="btn-gold-full tap-fx" onclick="cerrarModal('modalDetalle');abrirModalLlamarMesero();">🛎️ LLAMAR AL MESERO PARA ORDENAR</button>
+        <button class="btn-gold-full tap-fx" onclick="cerrarModal('modalDetalle');accionBotonFlotanteMesero();">🛎️ LLAMAR AL MESERO PARA ORDENAR</button>
       `;
       abrirModal('modalDetalle');
     }
@@ -994,15 +1336,14 @@
       let html = '';
       for (let i = 0; i < totalBulbs; i++) {
         const ang = (i / totalBulbs) * Math.PI * 2;
-        const x = Math.cos(ang) * radius;
-        const y = Math.sin(ang) * radius;
+        const x = Math.cos(ang) * radius, y = Math.sin(ang) * radius;
         html += `<span class="led-bulb ${i % 2 === 0 ? 'even' : ''}" style="--pos: translate(${x.toFixed(1)}px, ${y.toFixed(1)}px); transform: translate(${x.toFixed(1)}px, ${y.toFixed(1)}px);"></span>`;
       }
       ring.innerHTML = html;
     }
 
     function obtenerOpcionesRuleta() {
-      const base = juegosData.ruleta && juegosData.ruleta.length >= 3
+      return (juegosData.ruleta && juegosData.ruleta.length >= 3)
         ? juegosData.ruleta
         : [
             { texto: '🥂 ¡Brindis Real! Quien tenga menos batería propone el brindis.' },
@@ -1012,7 +1353,6 @@
             { texto: '🔥 Antojo al Centro: Elijan una entrada para compartir.' },
             { texto: '🍀 ¡Suerte Dorada! Te salvaste, pasa el turno a tu derecha.' }
           ];
-      return base;
     }
 
     function etiquetaCortaRuleta(texto, idx) {
@@ -1029,45 +1369,24 @@
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const items = obtenerOpcionesRuleta();
-      const n = items.length;
-      const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 10;
-      const arc = (Math.PI * 2) / n;
-
+      const n = items.length, cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 10, arc = (Math.PI * 2) / n;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       for (let i = 0; i < n; i++) {
-        const start = anguloActual + i * arc;
-        const end = start + arc;
+        const start = anguloActual + i * arc, end = start + arc;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, end); ctx.closePath();
+        ctx.fillStyle = COLORES_RULETA[i % COLORES_RULETA.length]; ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = '#FFE082'; ctx.stroke();
 
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, r, start, end);
-        ctx.closePath();
-        ctx.fillStyle = COLORES_RULETA[i % COLORES_RULETA.length];
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#FFE082';
-        ctx.stroke();
-
-        // Texto radial dentro de cada tajada
         ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(start + arc / 2);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#FFF8EB';
+        ctx.translate(cx, cy); ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#FFF8EB';
         ctx.font = 'bold 21px "Plus Jakarta Sans", sans-serif';
-        ctx.shadowColor = 'rgba(0,0,0,0.85)';
-        ctx.shadowBlur = 4;
+        ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4;
         ctx.fillText(etiquetaCortaRuleta(items[i].texto, i), r - 24, 7);
         ctx.restore();
       }
-
-      // Aro dorado interno
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.lineWidth = 7;
-      ctx.strokeStyle = '#D4A843';
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.lineWidth = 7; ctx.strokeStyle = '#D4A843'; ctx.stroke();
     }
 
     function girarRuletaFisica() {
@@ -1077,29 +1396,20 @@
 
       girandoRuleta = true;
       feedbackVibra(35);
-      const btn = document.getElementById('btnSpinWheel');
-      const stage = document.getElementById('casinoStage');
-      const pointer = document.getElementById('wheelPointer');
-      btn.disabled = true;
-      btn.innerText = '✨ GIRANDO LA SUERTE...';
-      stage.classList.add('spinning');
+      const btn = document.getElementById('btnSpinWheel'), stage = document.getElementById('casinoStage'), pointer = document.getElementById('wheelPointer');
+      btn.disabled = true; btn.innerText = '✨ GIRANDO LA SUERTE...'; stage.classList.add('spinning');
 
       const vueltasExtra = (6 + Math.random() * 4) * Math.PI * 2;
-      const anguloInicial = anguloActual;
-      const anguloFinal = anguloInicial + vueltasExtra;
-      const duracion = 4400;
-      const inicio = performance.now();
+      const anguloInicial = anguloActual, anguloFinal = anguloInicial + vueltasExtra, duracion = 4400, inicio = performance.now();
       const arc = (Math.PI * 2) / items.length;
       let ultimoSectorTick = -1;
 
       function frame(now) {
         const t = Math.min(1, (now - inicio) / duracion);
-        // Ease-out quintic para frenado realista de ruleta física
         const ease = 1 - Math.pow(1 - t, 4.5);
         anguloActual = anguloInicial + (anguloFinal - anguloInicial) * ease;
         dibujarRuletaCanvas();
 
-        // Tick sonoro y rebote de la aguja al pasar cada división
         const angPuntero = ((1.5 * Math.PI - (anguloActual % (Math.PI * 2))) + Math.PI * 2) % (Math.PI * 2);
         const sectorActual = Math.floor(angPuntero / arc);
         if (sectorActual !== ultimoSectorTick) {
@@ -1109,14 +1419,10 @@
           setTimeout(() => pointer.classList.remove('tick'), 55);
         }
 
-        if (t < 1) {
-          requestAnimationFrame(frame);
-        } else {
-          girandoRuleta = false;
-          stage.classList.remove('spinning');
-          btn.disabled = false;
-          btn.innerText = '🎰 ¡GIRAR LA RULETA OTRA VEZ!';
-
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          girandoRuleta = false; stage.classList.remove('spinning');
+          btn.disabled = false; btn.innerText = '🎰 ¡GIRAR LA RULETA OTRA VEZ!';
           const angGanador = ((1.5 * Math.PI - (anguloActual % (Math.PI * 2))) + Math.PI * 2) % (Math.PI * 2);
           const idxGanador = Math.floor(angGanador / arc) % items.length;
           mostrarGanadorRuleta(items[idxGanador].texto);
@@ -1135,35 +1441,24 @@
       document.getElementById('winnerModal').classList.add('open');
     }
 
-    function cerrarWinnerModal() {
-      feedbackVibra(15);
-      document.getElementById('winnerModal').classList.remove('open');
-    }
+    function cerrarWinnerModal() { feedbackVibra(15); document.getElementById('winnerModal').classList.remove('open'); }
 
     function lanzarConfetiDorado() {
-      const c = document.getElementById('confettiCanvas');
-      const ctx = c.getContext('2d');
+      const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d');
       c.width = window.innerWidth; c.height = window.innerHeight;
       const colores = ['#FFE082', '#D4A843', '#EF4444', '#34D399', '#FFFFFF'];
       const parts = Array.from({ length: 75 }, () => ({
-        x: c.width / 2 + (Math.random() - 0.5) * 80,
-        y: c.height * 0.42,
-        vx: (Math.random() - 0.5) * 13,
-        vy: -Math.random() * 13 - 4,
-        size: 5 + Math.random() * 6,
-        color: colores[Math.floor(Math.random() * colores.length)],
-        rot: Math.random() * Math.PI
+        x: c.width / 2 + (Math.random() - 0.5) * 80, y: c.height * 0.42,
+        vx: (Math.random() - 0.5) * 13, vy: -Math.random() * 13 - 4,
+        size: 5 + Math.random() * 6, color: colores[Math.floor(Math.random() * colores.length)], rot: Math.random() * Math.PI
       }));
       let frames = 0;
       function anim() {
         ctx.clearRect(0, 0, c.width, c.height);
         parts.forEach(p => {
           p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += 0.12;
-          ctx.save();
-          ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-          ctx.restore();
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); ctx.restore();
         });
         if (++frames < 95) requestAnimationFrame(anim);
         else ctx.clearRect(0, 0, c.width, c.height);
@@ -1171,14 +1466,10 @@
       requestAnimationFrame(anim);
     }
 
-    // =====================================================================
-    // TRIVIA INTERACTIVA CON RACHA Y EFECTOS
-    // =====================================================================
     function mostrarTrivia() {
       const lista = juegosData.trivia || [], card = document.getElementById('triviaCard');
       if (!lista.length) { card.style.display = 'none'; return; }
-      card.style.display = 'block';
-      triviaRespondida = false;
+      card.style.display = 'block'; triviaRespondida = false;
       const item = lista[idxTrivia % lista.length];
       document.getElementById('triviaPregunta').innerText = item.texto;
       document.getElementById('triviaFeedback').innerText = '';
@@ -1193,19 +1484,13 @@
       triviaRespondida = true;
       const el = document.getElementById('trOpt_' + idx);
       if (elegida === correcta) {
-        rachaTrivia++;
-        feedbackVibra([25, 40, 25]);
-        playTone(784, 0.15, 'triangle', 0.18);
-        el.classList.add('correct');
-        el.querySelector('span:last-child').innerText = '✓';
+        rachaTrivia++; feedbackVibra([25, 40, 25]); playTone(784, 0.15, 'triangle', 0.18);
+        el.classList.add('correct'); el.querySelector('span:last-child').innerText = '✓';
         document.getElementById('triviaFeedback').innerText = '✦ ¡Excelente paladar! Respuesta correcta.';
         lanzarConfetiDorado();
       } else {
-        rachaTrivia = 0;
-        feedbackVibra(45);
-        playTone(240, 0.18, 'sawtooth', 0.12);
-        el.classList.add('wrong');
-        el.querySelector('span:last-child').innerText = '✕';
+        rachaTrivia = 0; feedbackVibra(45); playTone(240, 0.18, 'sawtooth', 0.12);
+        el.classList.add('wrong'); el.querySelector('span:last-child').innerText = '✕';
         document.getElementById('triviaFeedback').innerText = 'Respuesta correcta: ' + correcta;
       }
       document.getElementById('triviaScoreBadge').innerText = '🏆 Racha: ' + rachaTrivia;
@@ -1214,8 +1499,7 @@
     function siguienteTrivia() { feedbackVibra(15); idxTrivia++; mostrarTrivia(); }
 
     function cambiarTab(t) {
-      feedbackVibra(15);
-      playTone(520, 0.04);
+      feedbackVibra(15); playTone(520, 0.04);
       ['Carta', 'Juegos'].forEach(k => {
         document.getElementById('view' + k).classList.toggle('active', k === t);
         document.getElementById('tabBtn' + k).classList.toggle('active', k === t);
