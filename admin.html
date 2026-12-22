@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="3.6.0" />
-  <title>Carnes & Salsas — Panel Admin V3.6</title>
+  <meta name="app-version" content="3.7.1" />
+  <title>Carnes & Salsas — Panel Admin V3.7.1</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
@@ -58,12 +58,12 @@
     .input-dark { width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:9px 11px; color:var(--ivory); font-size:12.5px; }
     .card-box { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px; }
     .grid-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:12px; }
-    .qr-cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(205px,1fr)); gap:15px; margin-top:16px; }
+    .qr-cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:15px; margin-top:16px; }
     .qr-tent-card { background:#0E0F11; border:2px solid var(--gold); border-radius:16px; padding:18px; text-align:center; display:flex; flex-direction:column; align-items:center; }
-    .qr-box-white { background:#FFF; padding:9px; border-radius:10px; margin:10px 0; }
+    .qr-box-white { background:#FFF; padding:9px; border-radius:10px; margin:10px 0; min-width:150px; min-height:150px; display:flex; align-items:center; justify-content:center; }
     .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:1500; display:none; align-items:center; justify-content:center; padding:16px; }
     .modal-overlay.open { display:flex; }
-    .modal-box { width:100%; max-width:650px; max-height:90vh; overflow-y:auto; background:var(--surface); border:1px solid var(--gold); border-radius:20px; padding:22px; }
+    .modal-box { width:100%; max-width:660px; max-height:90vh; overflow-y:auto; background:var(--surface); border:1px solid var(--gold); border-radius:20px; padding:22px; }
     .check-order-row { display:flex; gap:10px; align-items:flex-start; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:11px; margin-bottom:9px; cursor:pointer; }
     .check-order-row input { width:18px; height:18px; accent-color:var(--gold-bright); margin-top:2px; flex-shrink:0; }
     #toast { position:fixed; bottom:22px; right:22px; background:var(--surface-2); border:1px solid var(--gold); padding:12px 18px; border-radius:12px; font-size:12.5px; font-weight:700; z-index:9999; transform:translateY(120px); transition:transform 0.3s; }
@@ -101,7 +101,7 @@
       <button class="nav-pill" id="pill_Ejecutivo" onclick="cambiarTab('Ejecutivo')">📅 Ejecutivo</button>
       <button class="nav-pill" id="pill_Carta" onclick="cambiarTab('Carta')">🥩 Carta</button>
       <button class="nav-pill" id="pill_MesasQR" onclick="cambiarTab('MesasQR')">📱 Mesas & QR</button>
-      <button class="nav-pill" id="pill_Caja" onclick="cambiarTab('Caja')">📊 Caja</button>
+      <button class="nav-pill" id="pill_Caja" onclick="cambiarTab('Caja')">📊 Caja <span id="badgePendientes"></span></button>
     </nav>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn-outline" id="btnModoReorden" onclick="toggleModoReorden()">✥ Reordenar</button>
@@ -111,7 +111,6 @@
     </div>
   </header>
 
-  <!-- 1. CONTROL GENERAL -->
   <section id="tabSalon" class="tab-panel active">
     <div id="alertsBar" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
     <div class="operations-grid">
@@ -127,7 +126,7 @@
       </div>
       <aside class="fifo-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h3 style="margin:0;font-size:16px;">Fila por Mesa (FIFO)</h3>
+          <h3 style="margin:0;font-size:16px;">Filtro / Fila por Mesa (FIFO)</h3>
           <span id="fifoCount" style="color:var(--gold-bright);font-weight:700;font-size:12px;">0</span>
         </div>
         <div id="fifoList"></div>
@@ -135,20 +134,17 @@
     </div>
   </section>
 
-  <!-- 2. MÓDULO EXCLUSIVO COCINA -->
   <section id="tabCocina" class="tab-panel">
-    <div class="zone-header"><h2 class="zone-title">👨‍🍳 Estación de Cocina — Pendientes por Preparar</h2><small style="color:var(--silver-muted);">Orden FIFO por mesa</small></div>
+    <div class="zone-header"><h2 class="zone-title">👨‍🍳 Cocina — Aprobadas para Parrilla</h2><small style="color:var(--silver-muted);">Solo pedidos marcados como PREPARANDO</small></div>
     <div class="grid-cards" id="cocinaGrid"></div>
   </section>
 
-  <!-- 3. MÓDULO EXCLUSIVO MESEROS -->
   <section id="tabMeseros" class="tab-panel">
     <div id="meserosAlertasGrid" class="grid-cards" style="margin-bottom:18px;"></div>
-    <div class="zone-header"><h2 class="zone-title">🛎️ Estación de Meseros — Pendientes de Entrega / Entregados</h2></div>
+    <div class="zone-header"><h2 class="zone-title">🛎️ Meseros — Despacho y Entrega</h2><small style="color:var(--silver-muted);">Solo órdenes aprobadas por Control General</small></div>
     <div class="grid-cards" id="meserosGrid"></div>
   </section>
 
-  <!-- 4. EJECUTIVO SEMANAL -->
   <section id="tabEjecutivo" class="tab-panel">
     <div class="card-box">
       <h3 style="margin:0 0 12px;color:var(--gold-bright);">Parámetros Rápidos (CONFIG en Google Sheets)</h3>
@@ -159,7 +155,6 @@
         <button class="btn-gold" style="height:38px;" onclick="guardarConfigRapida()">💾 Guardar en Sheets</button>
       </div>
     </div>
-
     <div class="card-box">
       <h3 style="margin:0 0 12px;color:var(--gold-bright);">➕ Agregar Nueva Opción al Banco & Ejecutivo Semanal</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
@@ -170,7 +165,6 @@
         <button class="btn-gold" style="height:38px;" onclick="agregarOpcionEjecutivo()">➕ Guardar en Sheets</button>
       </div>
     </div>
-
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
       <h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-size:26px;">Programación Semanal (Secciones + Días)</h2>
       <div style="display:flex;gap:6px;flex-wrap:wrap;" id="filtroDiaEjec"></div>
@@ -178,7 +172,6 @@
     <div id="ejecutivoAdminSecciones"></div>
   </section>
 
-  <!-- 5. CARTA & ADICIONES -->
   <section id="tabCarta" class="tab-panel">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
       <h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-size:26px;">Disponibilidad en Tiempo Real</h2>
@@ -190,7 +183,6 @@
     <div class="grid-cards" id="adicionesAdminGrid"></div>
   </section>
 
-  <!-- 6. MESAS & QR -->
   <section id="tabMesasQR" class="tab-panel">
     <div class="card-box no-print">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
@@ -207,9 +199,12 @@
     <div class="qr-cards-grid" id="qrGrid"></div>
   </section>
 
-  <!-- 7. CONTABILIDAD -->
   <section id="tabCaja" class="tab-panel">
     <div class="grid-cards" id="kpiCaja"></div>
+    <div class="card-box" style="margin-top:16px;">
+      <h3 style="margin-top:0;color:var(--gold-bright);">⏸️ Cuentas Pendientes de Pago (Estacionadas al Liberar Mesa)</h3>
+      <div id="pendientesPagoGrid" class="grid-cards"></div>
+    </div>
     <div class="grid-cards" style="margin-top:16px;">
       <div class="card-box"><h3 style="margin-top:0;">Por Medio de Pago</h3><div id="cajaMetodos"></div></div>
       <div class="card-box"><h3 style="margin-top:0;">Ranking de Hoy</h3><div id="cajaRanking"></div></div>
@@ -223,7 +218,7 @@
   <script>
     const URL_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbyCYhTaI_Rrd6AITlWvbcLLOAi7IxHlkymRV-b0HtUdeuBSQ_LfFLDOS5S3WtDlkI0/exec';
     let pin = sessionStorage.getItem('cys_pin') || '';
-    let db = { mesas: [], ordenesActivas: [], menuCompleto: [], ejecutivoCompleto: [], adicionesCompletas: [], bancos: {}, configOperativa: {}, contabilidadHoy: {} };
+    let db = { mesas: [], ordenesActivas: [], cuentasPendientesPago: [], menuCompleto: [], ejecutivoCompleto: [], adicionesCompletas: [], bancos: {}, configOperativa: {}, contabilidadHoy: {} };
     let filtroDia = 'TODOS_DIAS', sonidoOn = true, audioCtx = null, primeraCarga = false, conocidas = new Set();
     let abiertaModal = null, propinaEditadaManual = false, modoReorden = false, mesaArrastrada = null;
     let pollInterval = null, fallosConsecutivos = 0;
@@ -284,6 +279,9 @@
       if (hayNueva) sonar();
       primeraCarga = true;
       document.getElementById('syncLabel').innerText = 'En vivo · ' + new Date().toLocaleTimeString('es-CO', { hour12: false });
+
+      const pendCount = (db.cuentasPendientesPago || []).length;
+      document.getElementById('badgePendientes').innerText = pendCount ? `(${pendCount})` : '';
 
       renderAlertas(); renderMapa(); renderFIFO(); renderCocina(); renderMeseros(); renderEjecutivoAdmin(); renderCartaAdmin(); renderCaja();
       if (abiertaModal && !document.activeElement?.closest('#modalMesa')) abrirMesa(abiertaModal, true);
@@ -353,17 +351,19 @@
 
     function renderFIFO() {
       const grupos = agruparOrdenesPorMesa().filter(g => g.ordenes.some(o => o.estado === 'EN_ESPERA' || o.estado === 'PREPARANDO'));
+      const pendientesFiltro = db.ordenesActivas.filter(o => o.estado === 'EN_ESPERA').length;
       document.getElementById('fifoCount').innerText = grupos.length + ' mesa(s)';
-      document.getElementById('badgeCola').innerText = grupos.length ? `(${grupos.length})` : '';
+      document.getElementById('badgeCola').innerText = pendientesFiltro ? `(${pendientesFiltro})` : '';
       document.getElementById('fifoList').innerHTML = grupos.length ? grupos.map((g, idx) => `
         <div class="fifo-group ${g.ordenes.some(o => o.estado === 'EN_ESPERA') ? '' : 'prep'}">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><span style="color:var(--gold-bright);font-weight:800;font-size:11px;">#${idx+1}</span> <strong style="font-size:15px;">MESA ${g.mesa}</strong></div><span class="t-live" data-s="${g.fechaMasAntigua}" style="color:#FCA5A5;font-family:'JetBrains Mono',monospace;font-size:12px;">--:--</span></div>
           ${g.ordenes.map(o => `<div style="background:rgba(0,0,0,0.28);border-radius:10px;padding:9px 10px;margin-bottom:7px;opacity:${o.estado==='ENTREGADO'?'0.72':'1'};">
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><strong>👤 ${o.comensal} <small style="color:var(--gold-bright);">(${o.estado})</small></strong><strong style="font-family:'JetBrains Mono',monospace;">${fmtCOP(o.totalCOP)}</strong></div>
             <div style="font-size:12px;white-space:pre-line;line-height:1.4;color:var(--silver);">${o.resumen}</div>
-            <div style="display:flex;gap:6px;margin-top:7px;">
+            <div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;">
               ${o.estado === 'EN_ESPERA' ? `<button class="btn-gold" style="padding:5px 10px;font-size:11px;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'PREPARANDO'}).then(()=>refrescarManual(true))">🔥 A Parrilla</button>` : ''}
-              ${o.estado !== 'ENTREGADO' ? `<button class="btn-success" style="padding:5px 10px;font-size:11px;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'ENTREGADO'}).then(()=>refrescarManual(true))">✓ Entregado</button>` : ''}
+              ${o.estado === 'PREPARANDO' ? `<button class="btn-success" style="padding:5px 10px;font-size:11px;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'ENTREGADO'}).then(()=>refrescarManual(true))">✓ Entregado</button>` : ''}
+              <button class="btn-outline" style="padding:5px 9px;font-size:11px;" onclick="abrirMesa('${o.mesa}')">✎ Modificar</button>
               <button class="btn-danger" style="padding:5px 8px;font-size:11px;" onclick="anular('${o.idOrden}')">✕</button>
             </div>
           </div>`).join('')}
@@ -372,60 +372,39 @@
       `).join('') : `<p style="color:var(--silver-muted);text-align:center;">Sin comandas pendientes.</p>`;
     }
 
-    // MÓDULO EXCLUSIVO COCINA
     function renderCocina() {
-      const ords = db.ordenesActivas.filter(o => o.estado === 'EN_ESPERA' || o.estado === 'PREPARANDO')
-        .sort((a, b) => (parseFecha(a.fechaHora) || 0) - (parseFecha(b.fechaHora) || 0));
+      const ords = db.ordenesActivas.filter(o => o.estado === 'PREPARANDO').sort((a, b) => (parseFecha(a.fechaHora) || 0) - (parseFecha(b.fechaHora) || 0));
       document.getElementById('badgeCocina').innerText = ords.length ? `(${ords.length})` : '';
       document.getElementById('cocinaGrid').innerHTML = ords.length ? ords.map(o => `
-        <div class="fifo-group ${o.estado==='PREPARANDO'?'prep':''}" style="margin:0;">
+        <div class="fifo-group prep" style="margin:0;">
           <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong>MESA ${o.mesa} · ${o.comensal}</strong><span class="t-live" data-s="${o.fechaHora}" style="color:var(--gold-bright);font-family:'JetBrains Mono',monospace;font-size:12px;">--:--</span></div>
           <div style="white-space:pre-line;font-size:13px;line-height:1.5;margin-bottom:10px;">${o.resumen}</div>
-          <div style="display:flex;gap:8px;">
-            ${o.estado === 'EN_ESPERA' ? `<button class="btn-gold" style="flex:1;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'PREPARANDO'}).then(()=>refrescarManual(true))">🔥 Marcar En Preparación</button>` : `<button class="btn-success" style="flex:1;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'ENTREGADO'}).then(()=>refrescarManual(true))">✓ Listo / Entregado</button>`}
-          </div>
+          <button class="btn-success" style="width:100%;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'ENTREGADO'}).then(()=>refrescarManual(true))">✓ Listo / Entregado</button>
         </div>
-      `).join('') : `<p style="color:var(--silver-muted);">Cocina sin pedidos pendientes.</p>`;
+      `).join('') : `<p style="color:var(--silver-muted);">Cocina sin pedidos aprobados en parrilla.</p>`;
     }
 
-    // MÓDULO EXCLUSIVO MESEROS
     function renderMeseros() {
       const alertas = db.mesas.filter(m => m.alerta && m.alerta !== 'RECHAZADA_TEMPORAL');
-      document.getElementById('meserosAlertasGrid').innerHTML = alertas.map(m => `
-        <div class="card-box" style="margin:0;border-color:var(--st-alerta);">
-          <div style="font-weight:800;color:#7DD3FC;">🔔 Mesa ${m.numero} · ${m.alerta}</div>
-          <div style="font-size:12.5px;margin:6px 0 10px;">${m.detalleAlerta}</div>
-          <button class="btn-gold" onclick="api('admin_limpiar_alerta',{mesa:'${m.numero}'}).then(()=>refrescarManual(true))">✓ Atendido</button>
-        </div>
-      `).join('');
-
-      const pendientesEntrega = db.ordenesActivas.filter(o => o.estado !== 'ENTREGADO');
-      document.getElementById('badgeMeseros').innerText = pendientesEntrega.length ? `(${pendientesEntrega.length})` : '';
-
-      document.getElementById('meserosGrid').innerHTML = db.ordenesActivas.length ? db.ordenesActivas.map(o => `
-        <div class="fifo-group ${o.estado==='ENTREGADO'?'done':(o.estado==='PREPARANDO'?'prep':'')}" style="margin:0;">
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong>MESA ${o.mesa} · ${o.comensal}</strong><small style="color:var(--gold-bright);font-weight:700;">${o.estado}</small></div>
+      document.getElementById('meserosAlertasGrid').innerHTML = alertas.map(m => `<div class="card-box" style="margin:0;border-color:var(--st-alerta);"><div style="font-weight:800;color:#7DD3FC;">🔔 Mesa ${m.numero} · ${m.alerta}</div><div style="font-size:12.5px;margin:6px 0 10px;">${m.detalleAlerta}</div><button class="btn-gold" onclick="api('admin_limpiar_alerta',{mesa:'${m.numero}'}).then(()=>refrescarManual(true))">✓ Atendido</button></div>`).join('');
+      const ordsMeseros = db.ordenesActivas.filter(o => o.estado === 'PREPARANDO' || o.estado === 'ENTREGADO');
+      const porEntregar = ordsMeseros.filter(o => o.estado === 'PREPARANDO').length;
+      document.getElementById('badgeMeseros').innerText = porEntregar ? `(${porEntregar})` : '';
+      document.getElementById('meserosGrid').innerHTML = ordsMeseros.length ? ordsMeseros.map(o => `
+        <div class="fifo-group ${o.estado==='ENTREGADO'?'done':'prep'}" style="margin:0;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong>MESA ${o.mesa} · ${o.comensal}</strong><small style="color:var(--gold-bright);font-weight:700;">${o.estado === 'PREPARANDO' ? 'PENDIENTE ENTREGA' : 'ENTREGADO'}</small></div>
           <div style="white-space:pre-line;font-size:12.5px;line-height:1.45;margin-bottom:10px;">${o.resumen}</div>
           <div style="display:flex;gap:8px;">
-            ${o.estado !== 'ENTREGADO' ? `<button class="btn-success" style="flex:1;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'ENTREGADO'}).then(()=>refrescarManual(true))">✓ Entregado en Mesa</button>` : `<button class="btn-outline" style="flex:1;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'PREPARANDO'}).then(()=>refrescarManual(true))">↩ Volver a Pendiente Entrega</button>`}
+            ${o.estado === 'PREPARANDO' ? `<button class="btn-success" style="flex:1;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'ENTREGADO'}).then(()=>refrescarManual(true))">✓ Marcar Entregado</button>` : `<button class="btn-outline" style="flex:1;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'PREPARANDO'}).then(()=>refrescarManual(true))">↩ Pendiente de Entrega</button>`}
           </div>
         </div>
-      `).join('') : `<p style="color:var(--silver-muted);">Sin órdenes activas en salón.</p>`;
+      `).join('') : `<p style="color:var(--silver-muted);">Sin órdenes aprobadas para entrega.</p>`;
     }
 
     function toggleModoReorden(forzar) { modoReorden = typeof forzar === 'boolean' ? forzar : !modoReorden; document.getElementById('reordenBanner').style.display = modoReorden ? 'flex' : 'none'; renderMapa(); }
     function onDragMesa(num) { mesaArrastrada = String(num); }
-    function onDropMesa(destinoNum, el) {
-      el.classList.remove('drag-over'); if (!mesaArrastrada || mesaArrastrada === String(destinoNum)) return;
-      const idxA = db.mesas.findIndex(m => m.numero === mesaArrastrada), idxB = db.mesas.findIndex(m => m.numero === String(destinoNum));
-      if (idxA === -1 || idxB === -1) return;
-      const [item] = db.mesas.splice(idxA, 1); db.mesas.splice(idxB, 0, item); mesaArrastrada = null; renderMapa();
-    }
-    function moverMesa(num, delta) {
-      const idx = db.mesas.findIndex(m => m.numero === String(num)), dest = idx + delta;
-      if (idx === -1 || dest < 0 || dest >= db.mesas.length) return;
-      const [item] = db.mesas.splice(idx, 1); db.mesas.splice(dest, 0, item); renderMapa();
-    }
+    function onDropMesa(destinoNum, el) { el.classList.remove('drag-over'); if (!mesaArrastrada || mesaArrastrada === String(destinoNum)) return; const idxA = db.mesas.findIndex(m => m.numero === mesaArrastrada), idxB = db.mesas.findIndex(m => m.numero === String(destinoNum)); if (idxA === -1 || idxB === -1) return; const [item] = db.mesas.splice(idxA, 1); db.mesas.splice(idxB, 0, item); mesaArrastrada = null; renderMapa(); }
+    function moverMesa(num, delta) { const idx = db.mesas.findIndex(m => m.numero === String(num)), dest = idx + delta; if (idx === -1 || dest < 0 || dest >= db.mesas.length) return; const [item] = db.mesas.splice(idx, 1); db.mesas.splice(dest, 0, item); renderMapa(); }
     async function guardarOrdenMesas() { await api('admin_reordenar_mesas', { orden: db.mesas.map(m => m.numero) }); modoReorden = false; document.getElementById('reordenBanner').style.display = 'none'; showToast('✓ Distribución guardada'); refrescarManual(true); }
 
     function actualizarTimers() {
@@ -446,26 +425,14 @@
       }
       const dias = ['TODOS_DIAS', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO', 'TODOS'];
       document.getElementById('filtroDiaEjec').innerHTML = dias.map(d => `<button class="nav-pill ${filtroDia===d?'active':''}" onclick="filtroDia='${d}';renderEjecutivoAdmin()">${d==='TODOS_DIAS'?'Ver Todos':d}</button>`).join('');
-
       const lista = (db.ejecutivoCompleto || []).filter(e => filtroDia === 'TODOS_DIAS' || e.dia === filtroDia);
       const secciones = ['1. SOPA O CREMA', '2. PRINCIPIO', '3. CARNE / PROTEÍNA', '4. SOBREMESA'];
       const bancoSegunPaso = p => p.includes('SOPA') ? (db.bancos?.sopas || []) : (p.includes('PRINCIPIO') ? (db.bancos?.principios || []) : (p.includes('CARNE') ? (db.bancos?.carnes || []) : (db.bancos?.sobremesas || [])));
 
       document.getElementById('ejecutivoAdminSecciones').innerHTML = secciones.map(sec => {
-        const itemsSec = lista.filter(e => e.paso === sec);
-        if (!itemsSec.length) return '';
+        const itemsSec = lista.filter(e => e.paso === sec); if (!itemsSec.length) return '';
         const diasPresentes = [...new Set(itemsSec.map(x => x.dia))];
-        return `<div class="zone-header"><h3 class="zone-title">${sec}</h3><small style="color:var(--silver-muted);">${itemsSec.length} cupos</small></div>` +
-          diasPresentes.map(d => `
-            <div class="sub-day-title">▸ ${d}</div>
-            <div class="grid-cards">${itemsSec.filter(x => x.dia === d).map(e => {
-              const opts = bancoSegunPaso(e.paso);
-              return `<div class="card-box" style="margin:0;">
-                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><small style="color:var(--gold-bright);font-weight:700;">${e.dia}</small><input type="checkbox" ${e.disponible?'checked':''} onchange="api('admin_toggle_item',{catalogo:'EJECUTIVO',idItem:'${e.id}',disponible:this.checked}).then(()=>refrescarManual(true))" /></div>
-                <select class="input-dark" onchange="api('admin_cambiar_cupo_ejecutivo',{idCupo:'${e.id}',nuevaOpcion:this.value}).then(()=>{showToast('✓ Actualizado');refrescarManual(true);})">${[e.opcion, ...opts.filter(x=>x!==e.opcion)].map(o => `<option value="${o}" ${o===e.opcion?'selected':''}>${o}</option>`).join('')}</select>
-              </div>`;
-            }).join('')}</div>
-          `).join('');
+        return `<div class="zone-header"><h3 class="zone-title">${sec}</h3><small style="color:var(--silver-muted);">${itemsSec.length} cupos</small></div>` + diasPresentes.map(d => `<div class="sub-day-title">▸ ${d}</div><div class="grid-cards">${itemsSec.filter(x => x.dia === d).map(e => { const opts = bancoSegunPaso(e.paso); return `<div class="card-box" style="margin:0;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><small style="color:var(--gold-bright);font-weight:700;">${e.dia}</small><input type="checkbox" ${e.disponible?'checked':''} onchange="api('admin_toggle_item',{catalogo:'EJECUTIVO',idItem:'${e.id}',disponible:this.checked}).then(()=>refrescarManual(true))" /></div><select class="input-dark" onchange="api('admin_cambiar_cupo_ejecutivo',{idCupo:'${e.id}',nuevaOpcion:this.value}).then(()=>{showToast('✓ Actualizado');refrescarManual(true);})">${[e.opcion, ...opts.filter(x=>x!==e.opcion)].map(o => `<option value="${o}" ${o===e.opcion?'selected':''}>${o}</option>`).join('')}</select></div>`; }).join('')}</div>`).join('');
       }).join('');
     }
 
@@ -488,12 +455,10 @@
 
     async function limpiarCache() { await fetch(URL_APPS_SCRIPT, { method: 'POST', body: JSON.stringify({ action: 'clear_cache' }) }); refrescarManual(true); showToast('⚡ Caché refrescada'); }
 
-    // COBRO DIVIDIDO POR CHECKBOXES + PROPINA CONDICIONADA
     function calcularPropinaSugeridaMesa(mesa, ordsSel) {
       const pct = Number(db.configOperativa?.porcentajePropina ?? 10);
       if (pct <= 0) return 0;
-      const detalleAlerta = String(mesa.detalleAlerta || '');
-      if (detalleAlerta.includes('Propina: NO')) return 0;
+      if (String(mesa.detalleAlerta || '').includes('Propina: NO')) return 0;
       const totSel = ordsSel.reduce((s, o) => s + Number(o.totalCOP || 0), 0);
       const personasSel = Math.max(1, new Set(ordsSel.map(o => o.comensal)).size);
       const totalPersonasMesa = Math.max(1, new Set(db.ordenesActivas.filter(o => o.idSesion === mesa.idSesion).map(o => o.comensal)).size);
@@ -506,28 +471,33 @@
       const ords = db.ordenesActivas.filter(o => o.idSesion === m.idSesion);
       const totMesa = ords.reduce((s, o) => s + o.totalCOP, 0);
       const medios = db.configOperativa?.mediosPago || ['Datáfono (Tarjeta)', 'Nequi / Transferencia', 'Efectivo'];
+      const mesasLibres = db.mesas.filter(x => x.estado === 'LIBRE' && x.numero !== m.numero);
 
       const prevChecks = esAutoRefresh ? [...document.querySelectorAll('.chk-ord-cobro:checked')].map(c => c.value) : ords.map(o => o.idOrden);
       const prevPago = esAutoRefresh ? document.getElementById('mpC')?.value : null;
-
       const ordsSelInicial = ords.filter(o => prevChecks.includes(o.idOrden));
       const propCalculada = calcularPropinaSugeridaMesa(m, ordsSelInicial.length ? ordsSelInicial : ords);
       const prevProp = (esAutoRefresh && propinaEditadaManual) ? document.getElementById('prC')?.value : propCalculada;
 
       document.getElementById('modalMesaContent').innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3>${iconoMesa(m)} Mesa ${m.numero} · ${m.zona}</h3><button class="btn-outline" onclick="cerrarModal()">✕</button></div>
-        ${m.alerta === 'SOLICITA_LIBERACION' ? `<div style="background:rgba(239,68,68,0.18);border:1px solid var(--st-espera);border-radius:12px;padding:12px;margin-bottom:12px;"><strong>🚨 Solicitud de apertura de nuevos clientes</strong><div style="display:flex;gap:8px;margin-top:8px;"><button class="btn-success" onclick="cobrarSeleccionados('${m.numero}', true)">Aprobar y Liberar</button><button class="btn-danger" onclick="api('admin_resolver_liberacion',{mesa:'${m.numero}',decision:'RECHAZAR'}).then(()=>{cerrarModal();refrescarManual(true);})">Rechazar</button></div></div>` : ''}
+        ${m.alerta === 'SOLICITA_LIBERACION' ? `<div style="background:rgba(239,68,68,0.18);border:1px solid var(--st-espera);border-radius:12px;padding:12px;margin-bottom:12px;"><strong>🚨 Solicitud de apertura de nuevos clientes</strong><div style="font-size:12px;color:var(--silver);margin-top:4px;">Aprobar deja la cuenta anterior en <strong>PENDIENTE_PAGO</strong> (no la marca pagada) y libera la mesa.</div><div style="display:flex;gap:8px;margin-top:8px;"><button class="btn-gold" onclick="api('admin_resolver_liberacion',{mesa:'${m.numero}',decision:'APROBAR'}).then(()=>{cerrarModal();showToast('Cuenta anterior en PENDIENTE_PAGO');refrescarManual(true);})">⏸️ Aprobar y Pasar a Pendiente de Pago</button><button class="btn-danger" onclick="api('admin_resolver_liberacion',{mesa:'${m.numero}',decision:'RECHAZAR'}).then(()=>{cerrarModal();refrescarManual(true);})">Rechazar</button></div></div>` : ''}
 
         ${ords.length ? `
-          <div style="font-size:12px;color:var(--silver);margin-bottom:8px;">Marca las personas/órdenes que vas a cobrar ahora (1, 2 o todas):</div>
+          <div style="font-size:12px;color:var(--silver);margin-bottom:8px;">Marca las órdenes a cobrar en caja (1, 2 o todas) o cambia su estado / anulación:</div>
           ${ords.map(o => `
-            <label class="check-order-row">
+            <div class="check-order-row">
               <input type="checkbox" class="chk-ord-cobro" value="${o.idOrden}" data-tot="${o.totalCOP}" ${prevChecks.includes(o.idOrden)?'checked':''} onchange="recalcularPropinaEnModal('${m.numero}')" />
               <div style="flex:1;">
                 <div style="display:flex;justify-content:space-between;"><strong>👤 ${o.comensal} <small style="color:var(--gold-bright);">(${o.estado})</small></strong><strong style="font-family:'JetBrains Mono',monospace;color:var(--gold-bright);">${fmtCOP(o.totalCOP)}</strong></div>
                 <div style="white-space:pre-line;font-size:12px;color:var(--silver-muted);margin-top:3px;">${o.resumen}</div>
+                <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+                  ${o.estado === 'EN_ESPERA' ? `<button class="btn-gold" style="padding:5px 10px;font-size:11px;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'PREPARANDO'}).then(()=>refrescarManual(true))">🔥 Aprobar a Parrilla</button>` : ''}
+                  ${o.estado === 'PREPARANDO' ? `<button class="btn-success" style="padding:5px 10px;font-size:11px;" onclick="api('admin_cambiar_estado_orden',{idOrden:'${o.idOrden}',nuevoEstado:'ENTREGADO'}).then(()=>refrescarManual(true))">✓ Entregado</button>` : ''}
+                  <button class="btn-danger" style="padding:5px 9px;font-size:11px;" onclick="anular('${o.idOrden}')">Anular / Cambio de Plato</button>
+                </div>
               </div>
-            </label>
+            </div>
           `).join('')}
         ` : '<p style="color:var(--silver-muted);">Mesa libre.</p>'}
 
@@ -537,8 +507,9 @@
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
               <div><label style="font-size:11px;color:var(--silver);">MEDIO DE PAGO</label><select id="mpC" class="input-dark">${medios.map(x=>`<option ${x===prevPago?'selected':''}>${x}</option>`).join('')}</select></div>
               <div><label style="font-size:11px;color:var(--silver);">PROPINA COBRO (COP)</label><input type="number" id="prC" class="input-dark" value="${prevProp}" step="1000" oninput="propinaEditadaManual=true" /></div>
-              <button class="btn-gold" style="grid-column:span 2;padding:12px;" onclick="cobrarSeleccionados('${m.numero}', false)">✅ COBRAR SELECCIONADOS</button>
+              <button class="btn-gold" style="grid-column:span 2;padding:12px;" onclick="cobrarSeleccionados('${m.numero}', '')">✅ COBRAR EN CAJA SELECCIONADOS</button>
             </div>
+            ${mesasLibres.length ? `<div style="display:flex;gap:8px;margin-top:12px;"><select id="selTras" class="input-dark" style="flex:1;">${mesasLibres.map(ml=>`<option value="${ml.numero}">Trasladar a Mesa ${ml.numero}</option>`).join('')}</select><button class="btn-outline" onclick="api('admin_trasladar_mesa',{mesaOrigen:'${m.numero}',mesaDestino:document.getElementById('selTras').value}).then(()=>{cerrarModal();refrescarManual(true);})">⇄ Trasladar</button></div>` : ''}
           </div>` : ''}
       `;
       document.getElementById('modalMesa').classList.add('open');
@@ -556,20 +527,42 @@
       }
     }
 
-    async function cobrarSeleccionados(numMesa, forzarLiberarTodo) {
+    async function cobrarSeleccionados(numMesa, idSesionPendiente) {
       const checks = [...document.querySelectorAll('.chk-ord-cobro:checked')];
-      const ordenesIds = forzarLiberarTodo ? [] : checks.map(c => c.value);
-      if (!forzarLiberarTodo && !ordenesIds.length) return showToast('Selecciona al menos una orden para cobrar.');
+      const ordenesIds = checks.map(c => c.value);
+      if (!ordenesIds.length) return showToast('Selecciona al menos una orden para cobrar.');
       const metodoPago = document.getElementById('mpC')?.value || 'Efectivo';
       const propinaCOP = Number(document.getElementById('prC')?.value || 0);
-
-      const action = forzarLiberarTodo ? 'admin_resolver_liberacion' : 'admin_liberar_mesa';
-      const res = await api(action, { mesa: numMesa, decision: 'APROBAR', metodoPago, propinaCOP, ordenesIds });
+      const res = await api('admin_liberar_mesa', { mesa: numMesa, idSesion: idSesionPendiente || '', metodoPago, propinaCOP, ordenesIds });
       if (res.estado === 'exito') {
         cerrarModal();
-        showToast(res.restantesActivas > 0 ? `✓ Cobro registrado (${res.restantesActivas} pendiente(s) en mesa)` : '✓ Cuenta cerrada y mesa libre');
+        showToast(res.restantesActivas > 0 ? `✓ Cobro registrado (${res.restantesActivas} pendiente(s))` : '✓ Cuenta cerrada y pagada en caja');
         refrescarManual(true);
       } else showToast(res.mensaje || 'Error al cobrar.');
+    }
+
+    function abrirModalPendiente(idSesion) {
+      const cta = (db.cuentasPendientesPago || []).find(c => c.idSesion === idSesion); if (!cta) return;
+      const medios = db.configOperativa?.mediosPago || ['Datáfono (Tarjeta)', 'Nequi / Transferencia', 'Efectivo'];
+      propinaEditadaManual = false;
+      document.getElementById('modalMesaContent').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3>⏸️ Pendiente de Pago · Mesa ${cta.mesa}</h3><button class="btn-outline" onclick="cerrarModal()">✕</button></div>
+        ${cta.ordenes.map(o => `
+          <label class="check-order-row">
+            <input type="checkbox" class="chk-ord-cobro" value="${o.idOrden}" data-tot="${o.totalCOP}" checked />
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;"><strong>👤 ${o.comensal}</strong><strong style="font-family:'JetBrains Mono',monospace;color:var(--gold-bright);">${fmtCOP(o.totalCOP)}</strong></div>
+              <div style="white-space:pre-line;font-size:12px;color:var(--silver-muted);margin-top:3px;">${o.resumen}</div>
+            </div>
+          </label>
+        `).join('')}
+        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label style="font-size:11px;color:var(--silver);">MEDIO DE PAGO</label><select id="mpC" class="input-dark">${medios.map(x=>`<option>${x}</option>`).join('')}</select></div>
+          <div><label style="font-size:11px;color:var(--silver);">PROPINA COBRO (COP)</label><input type="number" id="prC" class="input-dark" value="${Math.round(cta.totalCOP * ((db.configOperativa?.porcentajePropina ?? 10) / 100))}" step="1000" oninput="propinaEditadaManual=true" /></div>
+          <button class="btn-gold" style="grid-column:span 2;padding:12px;" onclick="cobrarSeleccionados('${cta.mesa}', '${cta.idSesion}')">✅ REGISTRAR PAGO EN CAJA</button>
+        </div>
+      `;
+      document.getElementById('modalMesa').classList.add('open');
     }
 
     function cerrarModal() { abiertaModal = null; propinaEditadaManual = false; document.getElementById('modalMesa').classList.remove('open'); }
@@ -583,20 +576,36 @@
       const base = document.getElementById('baseQrUrl').value.trim(), g = document.getElementById('qrGrid'); g.innerHTML = '';
       db.mesas.forEach(m => {
         const card = document.createElement('div'); card.className = 'qr-tent-card';
+        const link = `${base}${base.includes('?')?'&':'?'}mesa=${encodeURIComponent(m.numero)}`;
         const id = 'q_' + m.numero.replace(/[^a-zA-Z0-9]/g, '_');
-        card.innerHTML = `<div style="font-family:'Cormorant Garamond',serif;color:var(--gold-bright);font-weight:700;">CARNES & SALSAS</div><div class="qr-box-white" id="${id}"></div><strong style="font-size:18px;">MESA ${m.numero}</strong><small style="color:var(--gold);">${m.zona}</small>`;
+        card.innerHTML = `<div style="font-family:'Cormorant Garamond',serif;color:var(--gold-bright);font-weight:700;">CARNES & SALSAS</div><div class="qr-box-white" id="${id}"></div><strong style="font-size:18px;">MESA ${m.numero}</strong><small style="color:var(--gold);">${m.zona}</small><a href="${link}" target="_blank" style="font-size:10px;color:var(--silver-muted);margin-top:6px;word-break:break-all;">Abrir enlace</a>`;
         g.appendChild(card);
-        if (typeof QRCode !== 'undefined') new QRCode(document.getElementById(id), { text: `${base}${base.includes('?')?'&':'?'}mesa=${encodeURIComponent(m.numero)}`, width: 132, height: 132 });
+        const box = document.getElementById(id);
+        if (typeof QRCode !== 'undefined') new QRCode(box, { text: link, width: 132, height: 132 });
+        else box.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=132x132&data=${encodeURIComponent(link)}" alt="QR Mesa ${m.numero}" width="132" height="132" />`;
       });
     }
 
     function renderCaja() {
       const c = db.contabilidadHoy || {}, act = db.ordenesActivas.reduce((s, o) => s + o.totalCOP, 0);
+      const pendList = db.cuentasPendientesPago || [];
+      const pendTotal = pendList.reduce((s, p) => s + Number(p.totalCOP || 0), 0);
+
       document.getElementById('kpiCaja').innerHTML = `
         <div class="card-box"><small style="color:var(--silver-muted);">VENTAS HOY</small><div style="font-size:24px;color:var(--gold-bright);font-family:'JetBrains Mono',monospace;">${fmtCOP(c.ventasCOP)}</div></div>
+        <div class="card-box"><small style="color:var(--silver-muted);">PENDIENTES DE PAGO</small><div style="font-size:24px;color:#F59E0B;font-family:'JetBrains Mono',monospace;">${fmtCOP(pendTotal)}</div></div>
         <div class="card-box"><small style="color:var(--silver-muted);">EN SALÓN</small><div style="font-size:24px;color:#6EE7B7;font-family:'JetBrains Mono',monospace;">${fmtCOP(act)}</div></div>
         <div class="card-box"><small style="color:var(--silver-muted);">PROPINAS</small><div style="font-size:24px;font-family:'JetBrains Mono',monospace;">${fmtCOP(c.propinasCOP)}</div></div>
       `;
+
+      document.getElementById('pendientesPagoGrid').innerHTML = pendList.length ? pendList.map(cta => `
+        <div class="fifo-group" style="margin:0;border-left-color:#F59E0B;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong>Mesa ${cta.mesa} · PENDIENTE_PAGO</strong><strong style="color:var(--gold-bright);font-family:'JetBrains Mono',monospace;">${fmtCOP(cta.totalCOP)}</strong></div>
+          <div style="font-size:12px;color:var(--silver-muted);margin-bottom:10px;">${cta.ordenes.map(o => `${o.comensal} (${fmtCOP(o.totalCOP)})`).join(' · ')}</div>
+          <button class="btn-gold" style="width:100%;" onclick="abrirModalPendiente('${cta.idSesion}')">💳 Cobrar en Caja</button>
+        </div>
+      `).join('') : `<p style="color:var(--silver-muted);">Sin cuentas estacionadas pendientes de pago.</p>`;
+
       document.getElementById('cajaMetodos').innerHTML = Object.entries(c.porMetodo || {}).map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;"><span>${k}</span><strong>${fmtCOP(v)}</strong></div>`).join('') || 'Sin cierres aún.';
       document.getElementById('cajaRanking').innerHTML = Object.entries(c.rankingPlatos || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;"><span>${k}</span><strong>${v} uds</strong></div>`).join('') || 'Sin registros hoy.';
     }
